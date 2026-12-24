@@ -1,0 +1,218 @@
+/* ==========================================================================
+   responsive.css
+   Mobile-first breakpoints: 480 / 640 / 768 / 1024 / 1280 / 1440
+   ========================================================================== */
+
+/* ==========================================================================
+   ≥ 480px
+   ========================================================================== */
+@media (min-width: 30em) {
+  .footer__bottom {
+    font-size: 0.75rem;
+  }
+}
+
+/* ==========================================================================
+   ≥ 640px (large phones / small tablets)
+   ========================================================================== */
+@media (min-width: 40em) {
+  .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rayons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-8);
+  }
+
+  .form__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer__brand {
+    grid-column: span 2;
+    max-width: 28rem;
+  }
+
+  .hero__actions .btn {
+    min-height: 3.5rem;
+    padding-inline: 1.75rem;
+  }
+}
+
+/* ==========================================================================
+   ≥ 768px (tablet portrait)
+   ========================================================================== */
+@media (min-width: 48em) {
+  :root {
+    --header-height: 5rem;
+  }
+
+  .hero__scroll {
+    display: inline-flex;
+  }
+
+  .story__grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .story__media {
+    padding-right: 2.5rem;
+  }
+
+  .values-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact-form {
+    max-width: 36rem;
+  }
+
+  .footer__bottom {
+    font-size: 0.75rem;
+  }
+}
+
+/* ==========================================================================
+   ≥ 1024px (desktop)
+   ========================================================================== */
+@media (min-width: 64em) {
+  .site-nav {
+    display: block;
+  }
+
+  .header-actions .btn {
+    display: inline-flex;
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  .mobile-menu {
+    display: none;
+  }
+
+  .hero__inner {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .hero__copy {
+    grid-column: 1 / span 7;
+  }
+
+  .hero__feature {
+    grid-column: 9 / span 4;
+    align-self: end;
+  }
+
+  .hero__image {
+    object-position: 62% 44%;
+  }
+
+  .intro__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+
+  .intro__main {
+    grid-column: 1 / span 7;
+  }
+
+  .intro__aside {
+    grid-column: 9 / span 4;
+    padding-top: 0.5rem;
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .category-card {
+    aspect-ratio: 3 / 4;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .feature-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .values-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .contact__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+
+  .contact-form {
+    max-width: none;
+  }
+
+  .footer__grid {
+    grid-template-columns: 1.6fr 1fr 1fr 1.4fr;
+  }
+
+  .footer__brand {
+    grid-column: auto;
+  }
+}
+
+/* ==========================================================================
+   ≥ 1280px (wide desktop)
+   ========================================================================== */
+@media (min-width: 80em) {
+  :root {
+    --header-height: 5.25rem;
+  }
+
+  .product-card__title {
+    font-size: 1.125rem;
+  }
+}
+
+/* ==========================================================================
+   ≥ 1440px (large desktop)
+   ========================================================================== */
+@media (min-width: 90em) {
+  .hero__copy {
+    grid-column: 1 / span 6;
+  }
+
+  .hero__feature {
+    grid-column: 9 / span 4;
+  }
+
+  .hero__image {
+    object-position: 60% 44%;
+  }
+}
+
+/* ==========================================================================
+   Reduced motion / coarse pointer refinements
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover,
+  .category-card:hover .category-card__media img,
+  .product-card:hover .product-card__media img {
+    transform: none;
+  }
+}
