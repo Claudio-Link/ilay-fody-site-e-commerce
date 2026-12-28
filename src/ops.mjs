@@ -136,7 +136,7 @@ const VIEWS = [
   ["reglages", "Réglages", "settings"]
 ];
 const gestion = {
-  file: "gestion.html", title: "Gestion · Ilay Fody", css: "gestion", scripts: ["encaissement", "oiseau", "gestion"],
+  file: "gestion.html", title: "Gestion · Ilay Fody", css: "gestion", scripts: ["encaissement", "aile", "oiseau", "gestion"],
   body: `
   <section class="opening" id="gate" aria-label="Connexion" hidden>
     <canvas class="opening__glass" data-glass="side" aria-hidden="true"></canvas>

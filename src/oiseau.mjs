@@ -1,6 +1,6 @@
 /* Le fody du logo, retracé morceau par morceau pour l'écran de connexion.
    Mêmes coordonnées que assets/images/logo-ilay-fody.png (330 × 330).
-   Décoratif (aria-hidden). Mouvements : css/gestion.css et js/ops/oiseau.js. */
+   Décoratif (aria-hidden). Mouvements : css/gestion.css et js/ops/oiseau.js ; ailes : js/ops/aile.js. */
 const LEAD = "#0e0f0c";
 const draw = (list) => list.map(([c, d]) => `<path fill="${c}" d="${d}"/>`).join("");
 const glass = (list) => list.map(([c, p]) => `<polygon fill="${c}" points="${p}"/>`).join("");
@@ -52,14 +52,10 @@ const WING = "M154 74L151 83C152 88 156 90.5 160 90C158 98 156 108 152 113C146 1
 const wingGlass = [["#8f3012", "M100 65H165V98L132 109L122 104Z"], ["#b5551f", "M122 104L132 109L165 96V113L147 117L118 123Z"], ["#7e3d2e", "M112 123L126 122L160 114L134 139C129 138 124 137 112 130Z"], ["#4f2014", "M108 128L120 133C124 137 129 138 136 138L126 162H104Z"], ["#9b5029", "M100 158H122L107 224L98 230Z"], ["#2a1712", "M121 160H130V235H105L107 222Z"]];
 const wing = shape("wing", WING, wingGlass);
 
-/* Aile ouverte, levée devant l'œil. */
-const COVER = "M149 95C138 80 141 54 153 37C157 31 163 30 166 35C171 30 178 32 179 39C185 39 188 46 187 54C185 72 173 90 160 96C156 98 152 98 149 95Z";
-const cover = shape("cover", COVER, [["#8f3012", "M130 76C146 70 164 74 180 84L170 105H130Z"], ["#b5551f", "M130 54C148 50 170 54 192 64L180 84C164 74 146 70 130 76Z"], ["#7e3d2e", "M130 20H164L163 53C152 51 142 51 130 54Z"], ["#4f2014", "M164 20H178L176 57L163 53Z"], ["#7e3d2e", "M178 20H200L192 64L176 57Z"]]);
-
 const eye = (id, cx, cy, rx, ry) => `<g class="fody__eye"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff"/><g clip-path="url(#v-${id})"><g class="fody__pupil"><ellipse cx="${cx}" cy="${cy}" rx="${rx * 0.78}" ry="${ry * 0.76}" fill="#17100c" stroke="none"/><circle cx="${cx + 1.2}" cy="${cy - 1.8}" r="1.5" fill="#fff" stroke="none"/></g></g></g>`;
 const EL = [172.5, 55.5, 6.4, 6.6], ER = [205.5, 51, 4.3, 6];
 const toes = ["M164 179C163 186 160 190 154 193", "M169 182C167 189 163 194 158 198", "M178 187C177 194 172 198 165 201", "M182.500 189C181 197 175 202 166 205"].join("");
-const clips = Object.entries({ head: HEAD, body: BODY, tail: TAIL, wing: WING, cover: COVER }).map(([k, d]) => `<clipPath id="v-${k}"><path d="${d}"/></clipPath>`).join("")
+const clips = Object.entries({ head: HEAD, body: BODY, tail: TAIL, wing: WING }).map(([k, d]) => `<clipPath id="v-${k}"><path d="${d}"/></clipPath>`).join("")
   + [["el", EL], ["er", ER]].map(([k, [x, y, a, b]]) => `<clipPath id="v-${k}"><ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}"/></clipPath>`).join("");
 
 export const oiseau = `<svg class="fody" id="fody" viewBox="-6 -2 342 334" aria-hidden="true" focusable="false">
@@ -69,6 +65,7 @@ export const oiseau = `<svg class="fody" id="fody" viewBox="-6 -2 342 334" aria-
         <g clip-path="url(#v-rose)" stroke-width="2.600">${glass(WINDOW)}</g>
         <g stroke-width="2">${draw([[G, "M66 84C62 56 82 28 114 17C115 42 98 72 66 84Z"], [G, "M72 112C72 94 82 85 98 82C98 97 88 108 72 112Z"], [G, "M64 97C50 92 43 80 43 66C57 71 65 82 64 97Z"]])}<path d="M82 128C70 112 64 98 60 62M66 84C80 62 94 40 114 17M72 112L98 82" fill="none"/></g>
         <g class="fody__bird">
+          <g transform="translate(379 4) scale(-1 1)"><g id="aile-loin"></g></g>
           <g class="fody__tail">${shape("tail", TAIL, tailGlass)}</g>
           ${shape("body", BODY, bodyGlass)}
           <g class="fody__head">
@@ -81,7 +78,7 @@ export const oiseau = `<svg class="fody" id="fody" viewBox="-6 -2 342 334" aria-
             </g>
           </g>
           <g class="fody__wing">${wing}</g>
-          <g class="fody__cover">${cover}</g><g transform="translate(379 -2) scale(-1 1)"><g class="fody__cover">${cover}</g></g>
+          <g id="aile"></g>
         </g>
         <path fill="#549a35" d="M8 85L322 273V288L8 100Z" stroke-width="3.200"/><path fill="#2f7430" d="M8 94L322 282V288L8 100Z"/><path fill="none" stroke-width="2" d="M50 110L46 123M112 147L107 160M143 166L139 179M232 219L228 232M290 254L286 267"/>
         <path d="${toes}" fill="none" stroke-width="6.500"/><path d="${toes}" fill="none" stroke="#f2dcdc" stroke-width="3.600" stroke-dasharray="4 1.300" stroke-linecap="butt"/>

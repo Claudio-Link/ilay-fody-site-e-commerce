@@ -11,7 +11,7 @@
 
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   var ruler = document.createElement("canvas").getContext("2d");
-  var typedAt = 0;
+  var typedAt = 0, wings = window.IlayFody.wings(bird, calm);
 
   function clamp(n) { return Math.max(-1, Math.min(1, n)); }
   function look(x, y) {
@@ -37,10 +37,11 @@
 
   function update() {
     var el = document.activeElement;
-    if (!gate.contains(el)) { bird.removeAttribute("data-mood"); return; }
+    if (!gate.contains(el)) { bird.removeAttribute("data-mood"); wings.mood(""); return; }
     var shown = el.type === "checkbox" ? el.checked : secret(el) && el.type === "text";
     var mood = el.type === "password" ? "hide" : shown ? "peek" : "";
     bird.setAttribute("data-mood", mood);
+    wings.mood(mood);
     if (mood === "hide") return look(0, 0.35);
     var r = el.getBoundingClientRect(), to = toward(r.left + r.width / 2, r.top + r.height / 2);
     if (el.type === "text") to[0] = Math.max(-1, to[0]) + caret(el) * 0.75;
@@ -62,6 +63,7 @@
   gate.addEventListener("input", function (e) {
     typedAt = Date.now();
     update();
+    if (e.target.type === "password") wings.squeeze();
     if (e.target.type !== "text") return;
     play(".fody__head", [{ transform: "none" }, { transform: "translateY(2px)" }, { transform: "none" }], 180);
     play(".fody__jaw", [{ transform: "none" }, { transform: "translateY(4px)" }, { transform: "none" }], 180);
@@ -71,11 +73,11 @@
     if (e.pointerType === "touch" || Date.now() - typedAt < 1500 || bird.getAttribute("data-mood")) return;
     look.apply(null, toward(e.clientX, e.clientY));
   });
+  setInterval(function () { if (!gate.hidden && !document.hidden) wings.ruffle(); }, 9000);
   gate.addEventListener("refus", function () { play(".fody__head", turn([0, -9, 9, -7, 7, 0]), 520); });
   bird.addEventListener("pointerdown", function (e) {
     e.preventDefault(); // garde le curseur dans le champ
     if (bird.getAttribute("data-mood")) return;
-    play(".fody__wing", turn([0, 55, 8, 55, 8, 40, 0]), 720);
-    play(".fody__bird", [{ transform: "none" }, { transform: "translateY(-7px)" }, { transform: "none" }], 720);
+    wings.flap();
   });
 })();

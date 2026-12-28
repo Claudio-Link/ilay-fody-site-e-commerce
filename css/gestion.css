@@ -14,19 +14,13 @@
 /* Le fody du logo, à droite du formulaire (src/oiseau.mjs, js/ops/oiseau.js).
    --gx et --gy, de -1 à 1 : la direction du regard. */
 .perch { position: absolute; inset: 0 4vw 0 calc(min(8vw, 8rem) + 30rem); display: grid; place-items: center; pointer-events: none; }
-.fody { --gx: 0; --gy: 0; width: min(100%, 33rem, 80vh); height: auto; overflow: visible; pointer-events: auto; }
+.fody { --gx: 0; --gy: 0; --lift: 0; width: min(100%, 33rem, 80vh); height: auto; overflow: visible; pointer-events: auto; }
 .fody__head, .fody__face, .fody__pupil { transition: transform 0.22s ease-out; }
 .fody__head { transform-origin: 188px 84px; transform: rotate(calc(var(--gx) * 5deg + var(--gy) * -2deg)); }
 .fody__face { transform: translate(calc(var(--gx) * 3px), calc(var(--gy) * 2.5px)); }
 .fody__pupil { transform: translate(calc(var(--gx) * 2.4px), calc(var(--gy) * 2.4px)); }
-/* Au repos, l'aile brune du logo ; devant un mot de passe, deux ailes ouvertes montent aux yeux. */
-.fody__wing { transform-origin: 152px 88px; }
-.fody__cover { transform-origin: 152px 92px; transform: rotate(-165deg) scale(0.7); opacity: 0; transition: transform 0.45s cubic-bezier(0.3, 1.2, 0.5, 1), opacity 0.12s 0.2s; }
-.fody[data-mood="hide"] .fody__wing, .fody[data-mood="peek"] .fody__wing { opacity: 0; }
-.fody[data-mood="hide"] .fody__cover, .fody[data-mood="peek"] .fody__cover { transform: rotate(0deg) scale(1); opacity: 1; transition-delay: 0s; }
-.fody[data-mood="peek"] .fody__bird > .fody__cover { transform: rotate(-48deg) scale(1); }
 .fody__eye { transform-box: fill-box; transform-origin: center; animation: fody-blink 5.2s infinite; }
-.fody__bird { transform-origin: 172px 190px; animation: fody-breathe 3.6s ease-in-out infinite; }
+.fody__bird { translate: 0 calc(var(--lift) * -5px); transform-origin: 172px 190px; animation: fody-breathe 3.6s ease-in-out infinite; }
 .fody__tail { transform-origin: 136px 232px; animation: fody-tail 6.5s ease-in-out infinite; }
 @keyframes fody-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.08); } }
 @keyframes fody-breathe { 50% { transform: scale(1.012, 1.022); } }
