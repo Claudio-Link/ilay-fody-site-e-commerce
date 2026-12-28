@@ -1,6 +1,6 @@
 /* ==========================================================================
    navigation.js
-   Sticky header state, accessible mobile menu, active section links.
+   Sticky header state, reading progress, accessible mobile menu.
    ========================================================================== */
 (function () {
   "use strict";
@@ -83,27 +83,9 @@
       }
     });
 
-    menu.addEventListener("click", function (event) {
-      var link = event.target.closest("a[href^='#']");
-      if (!link) return;
-
-      var targetId = link.getAttribute("href").slice(1);
-      var target = document.getElementById(targetId);
+    // Retour arrière (bfcache) : ne pas retrouver le menu ouvert.
+    window.addEventListener("pagehide", function () {
       setMenu(false, false);
-
-      if (target) {
-        window.setTimeout(function () {
-          target.setAttribute("tabindex", "-1");
-          target.focus({ preventScroll: true });
-          target.addEventListener(
-            "blur",
-            function () {
-              target.removeAttribute("tabindex");
-            },
-            { once: true }
-          );
-        }, 320);
-      }
     });
 
     window.addEventListener("resize", function () {
@@ -128,50 +110,11 @@
           progress.style.setProperty("--scroll-progress", ratio.toFixed(4));
         }
 
-        updateActive();
-
         ticking = false;
       });
     }
 
     window.addEventListener("scroll", onScroll, { passive: true });
-
-    /* Active section links ---------------------------------------------- */
-    var links = Array.prototype.slice.call(
-      document.querySelectorAll(".nav-link, .mobile-nav-link")
-    );
-    var sections = links
-      .map(function (link) {
-        return document.querySelector(link.getAttribute("href"));
-      })
-      .filter(Boolean);
-
-    function updateActive() {
-      if (!sections.length) return;
-
-      var marker =
-        window.scrollY + header.offsetHeight + Math.min(160, window.innerHeight * 0.2);
-      var currentId = sections[0].id;
-
-      sections.forEach(function (section) {
-        if (section.offsetTop <= marker) currentId = section.id;
-      });
-
-      if (
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 4
-      ) {
-        currentId = sections[sections.length - 1].id;
-      }
-
-      links.forEach(function (link) {
-        if (link.getAttribute("href") === "#" + currentId) {
-          link.setAttribute("aria-current", "location");
-        } else {
-          link.removeAttribute("aria-current");
-        }
-      });
-    }
 
     onScroll();
   }

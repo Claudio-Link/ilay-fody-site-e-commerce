@@ -40,6 +40,12 @@
   --color-success: #3d8052;
   --color-error: #b4443a;
 
+  /* Vitrail du logo : aplats, jamais du texte courant */
+  --glass-red: #b3261b;
+  --glass-orange: #efa34a;
+  --glass-yellow: #f5c445;
+  --glass-leaf: #2f6a41;
+
   /* Semantic aliases */
   --color-bg: var(--color-cream);
   --color-bg-alt: var(--color-surface-alt);

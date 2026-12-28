@@ -1,7 +1,7 @@
 /* ==========================================================================
    style.css
    Single entry point for the Ilay Fody design system.
-   Order matters: reset → tokens → type → layout → components → responsive.
+   Order matters: reset → tokens → type → layout → components → responsive → pages.
 
    For production, inline or concatenate these files to remove the
    @import waterfall (see README.md).
@@ -13,3 +13,4 @@
 @import url("./layout.css");
 @import url("./components.css");
 @import url("./responsive.css");
+@import url("./pages.css");

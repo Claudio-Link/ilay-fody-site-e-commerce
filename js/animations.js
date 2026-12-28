@@ -8,6 +8,8 @@
   var app = (window.IlayFody = window.IlayFody || {});
 
   function initAnimations() {
+    initWords();
+
     var elements = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
     if (!elements.length) return;
 
@@ -36,7 +38,6 @@
       elements.forEach(function (el) {
         el.classList.add("is-visible");
       });
-      initParallax(true);
       return;
     }
 
@@ -57,39 +58,39 @@
     elements.forEach(function (el) {
       observer.observe(el);
     });
-
-    initParallax(false);
   }
 
-  /* Subtle scroll parallax on decorative media (desktop, motion-safe). */
-  function initParallax(reduced) {
-    var items = Array.prototype.slice.call(document.querySelectorAll("[data-parallax]"));
-    if (!items.length || reduced || window.innerWidth < 768) return;
+  /* Words light up as the sentence crosses the viewport. */
+  function initWords() {
+    var el = document.querySelector("[data-words]");
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var words = el.textContent.trim().split(/\s+(?![:;?!])/).map(function (word) {
+      var span = document.createElement("span");
+      span.textContent = word;
+      return span;
+    });
+    el.textContent = "";
+    words.forEach(function (span) {
+      el.appendChild(span);
+      el.appendChild(document.createTextNode(" "));
+    });
 
     var ticking = false;
-
     function update() {
-      var viewport = window.innerHeight;
-
-      items.forEach(function (el) {
-        var rect = el.getBoundingClientRect();
-        var speed = parseFloat(el.getAttribute("data-parallax")) || 0;
-        var offset = (rect.top + rect.height / 2 - viewport / 2) * speed;
-        var clamped = Math.max(-42, Math.min(42, offset));
-        el.style.transform = "translate3d(0, " + clamped.toFixed(2) + "px, 0)";
-      });
-
       ticking = false;
+      var rect = el.getBoundingClientRect();
+      var vh = window.innerHeight;
+      var ratio = (vh * 0.88 - rect.top) / (vh * 0.4 + rect.height * 0.5);
+      words.forEach(function (span, i) {
+        span.classList.toggle("is-lit", ratio * words.length > i);
+      });
     }
-
-    function onScroll() {
+    window.addEventListener("scroll", function () {
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(update);
-    }
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    }, { passive: true });
     update();
   }
 

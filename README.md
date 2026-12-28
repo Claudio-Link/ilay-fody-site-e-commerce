@@ -118,25 +118,24 @@ Clarté avant complexité · hiérarchie visuelle · cohérence · accessibilit�
 4. **Se rassurer** – avantages, histoire, six engagements réels.
 5. **Agir** – commander ou contacter : téléphone, e-mail, adresse, formulaire.
 
-### Navigation
+### Pages
 
-Header sticky avec état actif, ancre de la section courante (`aria-current="location"`), menu mobile plein écran accessible, CTA « Commander » toujours visible en desktop, footer structuré.
+| Page | Rôle |
+|---|---|
+| `index.html` | Scène d'accueil, rayons, sélection, promesses, visite |
+| `produits.html` | Catalogue : recherche, filtre par rayon, tri (reflétés dans l'URL) |
+| `produit/*.html` | Une fiche par produit |
+| `a-propos.html`, `engagements.html` | La maison et ses six promesses |
+| `contact.html` | Coordonnées, horaires du jour, formulaire |
+| `commande.html` | Panier, coordonnées, retrait ou livraison à confirmer |
+| `faq.html`, `mentions-legales.html`, `confidentialite.html`, `404.html` | Aide et informations |
 
-### Conversion
+### Panier et commande
 
-### Conversion & panier intelligent
-
-Une seule action dominante par section. Les cartes produits affichent photo, catégorie, nom, description courte, prix réel, unité et un **sélecteur de quantité progressif** :
-
-- État par défaut : bouton discret « + Ajouter » (faible charge cognitive).
-- Après ajout : transformation en stepper `−  1  +` avec sous-total en direct sur la carte (`Soit 45 000 Ar`).
-- **Pas adaptés à l'unité** : 0,5 kg pour les produits au poids, 1 pour les pièces ; quantités affichées en français (`1,5`).
-- **Barre de panier flottante** dès le premier ajout : nombre de produits, total estimé, « Voir le panier » et « Commander ».
-- **Tiroir panier accessible** : ajustement ou retrait par ligne, total, appel direct à la boutique, et « Envoyer la commande » qui compose un e-mail pré-rempli (produits, quantités, total, champs nom/téléphone/adresse). Aucun backend ni stockage serveur ; le panier est conservé localement dans le navigateur (`localStorage`).
-- **CTA « Commander » intelligent** : si le panier contient des articles, le CTA du header / du hero / du menu ouvre le tiroir au lieu de renvoyer vers le formulaire de contact ; sinon il mène à la section Contact.
-- Annonces `aria-live`, piège de focus, fermeture Échap, synchronisation entre onglets.
-
-La section contact réunit les canaux officiels et un formulaire sans backend (composition d'un e-mail pré-rempli), clairement expliqué à l'utilisateur.
+- Bouton « Ajouter » qui devient un stepper `−  1  +`, avec sous-total en direct ; pas de 0,5 kg au poids, 1 à la pièce.
+- Panier commun à toutes les pages (`localStorage`), tiroir accessible depuis le header.
+- La page Commande compose un e-mail pré-rempli ou copie le récapitulatif. Aucun backend, aucun paiement.
+- Un produit sans prix connu (`price: null`) affiche « Demander le prix » et pré-remplit le formulaire de contact.
 
 ---
 
@@ -147,31 +146,27 @@ La section contact réunit les canaux officiels et un formulaire sans backend (c
 - **Espacement :** échelle 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 80 / 96.
 - **Rayons :** 4 → 32 px, pilule, arceau éditorial.
 - **Ombres :** très douces, jamais dramatiques.
-- **Composants :** header, navigation desktop/mobile, hero immersif plein écran (avec carte « À l'étal aujourd'hui »), marquee, introduction, cartes de catégories, cartes produits avec stepper, barre de panier flottante, tiroir panier, features, storytelling, valeurs, contact/conversion, formulaire, footer, bouton retour en haut.
+- **Vitrail :** motif tiré du logo, dessiné en canvas (`js/glass.js`) pour l'accueil, les en-têtes de page, la citation et le footer. Couleurs `--glass-*`.
+- **Composants :** header, menu mobile, scène d'accueil, panneaux de rayons, cartes et fiches produits, stepper, tiroir panier, formulaires, plaques d'engagements, footer.
 - **Boutons :** `primary` (vert), `secondary` (clair), `outline` (bordure verte), `accent` (orange, texte foncé), `ghost`. États default / hover / active / focus-visible / disabled.
 
 ---
 
 ## 6. Motion design
 
-Animations discrètes et utiles, entre 200 et 900 ms :
-
-- Entrée du hero : dévoilement du voile photographique, respiration Ken Burns lente et apparition décalée de la carte produit.
-- Révélation au scroll (`IntersectionObserver`) avec variante de masque pour les titres.
-- Parallaxe légère sur les éléments décoratifs (desktop uniquement).
-- Zoom d'image au survol, flèches de boutons, marquee infini, barre de progression de lecture.
-- Menu mobile : glissement et apparition décalée des liens.
-- **`prefers-reduced-motion` respecté** : toutes les animations sont neutralisées.
+- Accueil : le vitrail s'ouvre sur la boutique, puis la caméra parcourt les étals, la vitrine et les bocaux au scroll.
+- La photo d'un produit glisse de la carte vers sa fiche (View Transitions, là où le navigateur les prend en charge).
+- Manifeste qui s'éclaire mot à mot, engagements qui s'empilent comme des plaques de verre.
+- **`prefers-reduced-motion` respecté** : la scène devient une image fixe suivie de ses trois étapes.
 
 ---
 
 ## 7. Responsive
 
-Mobile-first, testé à **375, 390, 480, 640, 768, 1024, 1280, 1440 et 1920 px**.
+Mobile-first, vérifié à **320, 375, 390, 768, 1024, 1280 et 1440 px**.
 
-- Mobile : menu hamburger, hero empilé, boutons pleine largeur, grille produits 1 → 2 colonnes.
-- Tablette : grilles 2 colonnes, storytelling en deux colonnes.
-- Desktop : navigation complète, hero en 12 colonnes, 3 colonnes produits, 4 colonnes features, 3 colonnes valeurs, contact en deux colonnes.
+- Téléphone : menu plein écran, photo au-dessus du texte, deux produits par ligne, rayons à faire défiler.
+- Desktop : navigation complète, trois produits par ligne.
 
 ---
 
@@ -192,40 +187,31 @@ Mobile-first, testé à **375, 390, 480, 640, 768, 1024, 1280, 1440 et 1920 px**
 
 ```
 ilay-fody/
-├── index.html
-├── README.md
-├── css/
-│   ├── reset.css
-│   ├── variables.css
-│   ├── typography.css
-│   ├── layout.css
-│   ├── components.css
-│   ├── responsive.css
-│   └── style.css          # point d'entrée (imports)
-├── js/
-│   ├── navigation.js      # header, menu accessible, lien actif, progression
-│   ├── animations.js      # reveal, parallaxe, reduced-motion
-│   ├── interactions.js    # retour en haut, année, formulaire
-│   ├── cart.js            # stepper, panier persistant, tiroir, commande e-mail
-│   └── main.js            # bootstrap
+├── src/                   # SOURCE des pages
+│   ├── data.mjs           # coordonnées, rayons, produits, prix, FAQ
+│   ├── layout.mjs         # head, header, footer, tiroir panier
+│   ├── pages.mjs          # contenu de chaque page
+│   ├── icons.svg          # icônes Lucide
+│   └── build.mjs          # génère les fichiers HTML
+├── *.html, produit/*.html # pages GÉNÉRÉES, à ne pas modifier à la main
+├── css/                   # style.css importe les autres ; pages.css = compositions
+├── js/                    # catalog.js est généré
 └── assets/
-    ├── fonts/             # Manrope + Inter (WOFF2)
-    ├── icons/             # sprite Lucide
-    └── images/            # photos produits, boutique, logo, favicon
 ```
+
+Pour changer un prix, un produit ou un texte : modifier `src/`, puis `node src/build.mjs` (Node 18+, aucune dépendance).
 
 ---
 
 ## 10. Lancer le site
 
-Aucun build n'est nécessaire.
+Les pages générées sont versionnées : le site se publie tel quel, sans build côté serveur.
 
 ```bash
-cd ilay-fody
 python3 -m http.server 8000
 ```
 
-Puis ouvrir `http://localhost:8000/`.
+Puis ouvrir `http://localhost:8000/`. La page `404.html` suppose un site publié à la racine du domaine.
 
 > Le JavaScript est classique (non module), donc l'ouverture directe de `index.html` fonctionne aussi. Un serveur local reste recommandé.
 

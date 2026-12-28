@@ -1,7 +1,7 @@
 /* ==========================================================================
    main.js
    Entry point: boots each module once the DOM is ready.
-   Load order in index.html: navigation → animations → interactions → main.
+   Load order: catalog → navigation → animations → glass → interactions → cart → main.
    ========================================================================== */
 (function () {
   "use strict";
@@ -9,7 +9,7 @@
   var app = window.IlayFody || {};
 
   function boot() {
-    ["initNavigation", "initAnimations", "initInteractions", "initCart"].forEach(function (name) {
+    ["initNavigation", "initAnimations", "initGlass", "initInteractions", "initCart"].forEach(function (name) {
       if (typeof app[name] === "function") {
         try {
           app[name]();
