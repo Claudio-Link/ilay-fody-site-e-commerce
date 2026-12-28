@@ -1,5 +1,7 @@
 /* Source unique : coordonnées, rayons et produits.
-   Modifier ici puis lancer `node src/build.mjs`. */
+   Modifier ici puis lancer `node src/build.mjs`.
+   Si src/prix.json existe (exporté depuis gestion.html), ses prix remplacent ceux d'ici. */
+import { existsSync, readFileSync } from "node:fs";
 
 export const SITE = {
   url: "https://ilay-fody.com/",
@@ -91,6 +93,21 @@ export const PRODUCTS = [
     facts: [["Marque", "La Mia"], ["Format", "pot de 350 ml"]]
   }
 ];
+
+const priceFile = new URL("./prix.json", import.meta.url);
+if (existsSync(priceFile)) {
+  const prices = JSON.parse(readFileSync(priceFile, "utf8"));
+  for (const p of PRODUCTS) {
+    const next = prices[p.id];
+    if (!next) continue;
+    if (!(Number.isFinite(next.price) && next.price > 0) || !["kg", "pièce"].includes(next.unit)) {
+      throw new Error(`src/prix.json : prix ou unité invalide pour « ${p.id} »`);
+    }
+    Object.assign(p, { price: next.price, unit: next.unit, step: next.unit === "kg" ? 0.5 : 1 });
+    p.facts = p.facts.filter(([k]) => k !== "Vendu");
+    if (next.unit === "kg") p.facts.unshift(["Vendu", "au poids, par 500 g"]);
+  }
+}
 
 export const VALUES = [
   ["La fraîcheur garantie", "Des contrôles stricts, une chaîne du froid irréprochable et des rotations rapides, pour des produits au maximum de leurs qualités."],

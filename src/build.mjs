@@ -4,6 +4,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { SITE, PRODUCTS } from "./data.mjs";
 import { layout } from "./layout.mjs";
 import { PAGES } from "./pages.mjs";
+import { OPS_PAGES, OPS_RAYONS, opsLayout } from "./ops.mjs";
 
 const out = (file) => new URL("../" + file, import.meta.url);
 mkdirSync(out("produit/"), { recursive: true });
@@ -26,6 +27,17 @@ window.IlayFody = window.IlayFody || {};
 window.IlayFody.catalog = ${JSON.stringify(catalog, null, 2)};
 `);
 
+/* Caisse et gestion : pages internes, hors sitemap. */
+for (const page of OPS_PAGES) writeFileSync(out(page.file), typo(opsLayout(page)));
+writeFileSync(out("js/ops/catalog.js"),
+  `/* Généré par src/build.mjs : ne pas modifier. */
+window.IlayFody = window.IlayFody || {};
+window.IlayFody.opsCatalog = ${JSON.stringify({
+    rayons: OPS_RAYONS,
+    products: PRODUCTS.map((p) => ({ id: p.id, name: p.name, rayon: p.rayon, price: p.price, unit: p.unit ?? "pièce", step: p.step ?? 1, img: "assets/images/products/" + p.img, pos: p.pos }))
+  }, null, 2)};
+`);
+
 writeFileSync(out("sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -34,4 +46,4 @@ ${PAGES.filter((p) => !p.noindex).map((p) => `  <url><loc>${SITE.url}${p.file ==
 `);
 writeFileSync(out("robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE.url}sitemap.xml\n`);
 
-console.log(`${PAGES.length} pages générées.`);
+console.log(`${PAGES.length + OPS_PAGES.length} pages générées.`);

@@ -11,6 +11,8 @@
   var app = (window.IlayFody = window.IlayFody || {});
   var LEAD = "#0b2417";
   var DEEP = ["#174d32", "#14452c", "#1a5437", "#123f28"];
+  /* Verre clair de la caisse et de la gestion : canvas[data-tone="light"]. */
+  var LIGHT = ["#ffffff", "#fdfcf8", "#f8f9f5", "#f3f6ef"], LIGHT_LEAD = "#d3dccd";
   var COLORS = ["#c9281c", "#e4502a", "#ef8a1f", "#f5b52a", "#f8d24a", "#2f8a45", "#a51d18", "#efa34a"];
 
   function randomizer(seed) {
@@ -80,7 +82,7 @@
     return cells;
   }
 
-  function paint(ctx, cell, size, fill, alpha, scale, light) {
+  function paint(ctx, cell, size, fill, alpha, scale, light, lead) {
     if (alpha <= 0.01 || scale <= 0.02 || cell.poly.length < 3) return;
     ctx.beginPath();
     cell.poly.forEach(function (v, i) {
@@ -98,7 +100,7 @@
       ctx.fillStyle = g;
       ctx.fill();
     }
-    ctx.strokeStyle = LEAD;
+    ctx.strokeStyle = lead || LEAD;
     ctx.lineWidth = Math.max(2, size * 0.035);
     ctx.lineJoin = "round";
     ctx.stroke();
@@ -125,18 +127,18 @@
   function drawStatic(canvas) {
     var s = prepare(canvas);
     if (!s.w || !s.h) return;
-    var mode = canvas.getAttribute("data-glass");
+    var mode = canvas.getAttribute("data-glass"), pale = canvas.getAttribute("data-tone") === "light";
     var size = mode === "band" ? 46 : clamp(s.w / 12, 58, 120);
     var copy = copyRect(canvas, canvas.parentNode.querySelector("[data-glass-copy]"));
     mosaic(s.w, s.h, size, mode === "frame" ? 77 : 41).forEach(function (cell) {
-      var deep = false;
+      var deep = mode === "deep";
       if (copy && mode === "side") {
         deep = s.w < 768 ? cell.y > copy.top - size * 0.75 : cell.x < copy.right + size * (0.4 + cell.r * 0.7);
       } else if (copy) {
         deep = cell.x > copy.left - size && cell.x < copy.right + size &&
           cell.y > copy.top - size * 1.1 && cell.y < copy.bottom + size * 1.1;
       }
-      paint(s.ctx, cell, size, deep ? cell.deep : cell.color, 1, 1, deep ? 0.03 : 0.26);
+      paint(s.ctx, cell, size, !deep ? cell.color : pale ? LIGHT[DEEP.indexOf(cell.deep)] : cell.deep, 1, 1, deep ? 0.03 : 0.26, pale ? LIGHT_LEAD : LEAD);
     });
   }
 
@@ -296,6 +298,8 @@
       draw();
     }).observe(el);
   }
+
+  app.mosaic = mosaic; // réutilisé par la caisse et la gestion (js/ops/ui.js)
 
   app.initGlass = function () {
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

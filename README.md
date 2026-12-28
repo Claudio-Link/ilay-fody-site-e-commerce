@@ -139,6 +139,30 @@ Clarté avant complexité · hiérarchie visuelle · cohérence · accessibilit�
 
 ---
 
+### Caisse et gestion (usage interne)
+
+| Page | Rôle |
+|---|---|
+| `caisse.html` | Étal, pesée, client obligatoire, trois modes de remise (achat magasin, à récupérer, à livrer), règlement simple, mixte ou différé, crédit client, consignes, tickets en attente, suivi et Z, ticket 80 mm, clôture |
+| `gestion.html` | Journée, commandes du site, produits, stock et consignes, ventes et clôtures, clients (dette, crédit), fermetures, export CSV, sauvegarde |
+
+- **Le vitrail du jour** : chaque vente pose un morceau de verre, de gauche à droite, à la couleur de son rayon dominant. Chaque date a son propre dessin.
+- **Données** : tout est dans le `localStorage` du navigateur (`js/ops/store.js`), sans serveur. Caisse et gestion ne partagent donc leurs données que sur **le même appareil, le même navigateur et la même adresse**. Exporter une sauvegarde chaque soir (Réglages).
+- **Connexion actuellement libre** : dans `js/ops/access.js`, `OPEN = true` laisse « Se connecter » ouvrir la gestion sans rien vérifier. Passer à `false` avant toute mise en ligne pour exiger le mot de passe.
+- **Accès à la gestion, avec `OPEN = false`** : identifiant et mot de passe créés à la première visite, code de secours, attente après cinq essais ratés, fermeture après 15 minutes sans activité ou au passage en caisse. Le compte vit dans le navigateur et n'est pas dans la sauvegarde. **Ce n'est pas une sécurité de serveur** : les données restent lisibles par qui sait ouvrir les outils du navigateur. En ligne, protéger aussi les deux pages chez l'hébergeur. Demande `https` ou `localhost`.
+- **Commandes du site** : elles arrivent par e-mail ; coller l'e-mail dans Gestion > Commandes crée la fiche. Le format lu est celui composé par `js/cart.js` : modifier les deux ensemble.
+- **Prix** : un prix changé en gestion vaut aussitôt en caisse. Pour le site public, exporter `prix.json`, le placer dans `src/`, puis relancer `node src/build.mjs`.
+- **Règles d'argent** (`js/ops/store.js`, d'après le cahier des charges du 28/12/2026) :
+  - total = produits − remise + consignes + livraison ; la remise ne touche ni la consigne ni la livraison ;
+  - le crédit client passe par la seule fonction `moveCredit`, jamais négatif, et la somme du journal égale le solde ;
+  - une vente remise et non soldée est une dette ; une commande à préparer n'en est pas encore une ;
+  - un retour de consigne est plafonné aux contenants achetés et non rendus, à leur valeur d'achat ;
+  - livraison le mardi et le vendredi, à commander la veille avant 12h ; retrait tous les jours sauf dimanche ; fermetures à l'heure près. Tout est calculé à l'heure d'Antananarivo (UTC+3).
+- **Pas encore relié au backend Django** : ni API, ni impression iPad, ni stock ou clients partagés. Les codes (`IN_STORE`, `CASH`, `MVOLA`…) sont ceux du contrat d'API.
+- **Mode exemple** : un mois de ventes fictives, stocké à part (Réglages).
+
+---
+
 ## 5. Design system
 
 - **Container :** 1280 px max, gouttières fluides.
@@ -191,11 +215,12 @@ ilay-fody/
 │   ├── data.mjs           # coordonnées, rayons, produits, prix, FAQ
 │   ├── layout.mjs         # head, header, footer, tiroir panier
 │   ├── pages.mjs          # contenu de chaque page
+│   ├── ops.mjs            # ossature de la caisse et de la gestion
 │   ├── icons.svg          # icônes Lucide
 │   └── build.mjs          # génère les fichiers HTML
 ├── *.html, produit/*.html # pages GÉNÉRÉES, à ne pas modifier à la main
 ├── css/                   # style.css importe les autres ; pages.css = compositions
-├── js/                    # catalog.js est généré
+├── js/                    # catalog.js est généré ; ops/ = caisse et gestion
 └── assets/
 ```
 
