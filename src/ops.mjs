@@ -1,5 +1,6 @@
 /* Pages internes : caisse.html et gestion.html.
    Le contenu vivant est rendu par js/ops/*.js ; ici, seulement l'ossature. */
+import { oiseau } from "./oiseau.mjs";
 import { readFileSync } from "node:fs";
 import { RAYONS } from "./data.mjs";
 import { icon } from "./layout.mjs";
@@ -135,7 +136,7 @@ const VIEWS = [
   ["reglages", "Réglages", "settings"]
 ];
 const gestion = {
-  file: "gestion.html", title: "Gestion · Ilay Fody", css: "gestion", scripts: ["encaissement", "gestion"],
+  file: "gestion.html", title: "Gestion · Ilay Fody", css: "gestion", scripts: ["encaissement", "oiseau", "gestion"],
   body: `
   <section class="opening" id="gate" aria-label="Connexion" hidden>
     <canvas class="opening__glass" data-glass="side" aria-hidden="true"></canvas>
@@ -144,6 +145,7 @@ const gestion = {
       <div id="gate-form"></div>
       <noscript><p>La gestion a besoin de JavaScript.</p></noscript>
     </div>
+    <div class="perch">${oiseau}</div>
   </section>
 
   <div class="desk" id="desk" hidden>

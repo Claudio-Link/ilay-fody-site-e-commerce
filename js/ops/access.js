@@ -112,6 +112,7 @@
       try { await run(); } catch (x) {
         error.textContent = x.message;
         error.hidden = false;
+        e.target.dispatchEvent(new CustomEvent("refus", { bubbles: true })); // le fody secoue la tête
       }
       ok.disabled = false;
     } } }, children, error, ok, after);

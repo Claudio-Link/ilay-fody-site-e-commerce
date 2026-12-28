@@ -159,6 +159,7 @@ Clarté avant complexité · hiérarchie visuelle · cohérence · accessibilit�
   - un retour de consigne est plafonné aux contenants achetés et non rendus, à leur valeur d'achat ;
   - livraison le mardi et le vendredi, à commander la veille avant 12h ; retrait tous les jours sauf dimanche ; fermetures à l'heure près. Tout est calculé à l'heure d'Antananarivo (UTC+3).
 - **Pas encore relié au backend Django** : ni API, ni impression iPad, ni stock ou clients partagés. Les codes (`IN_STORE`, `CASH`, `MVOLA`…) sont ceux du contrat d'API.
+- **Fody de la connexion** : dessin dans `src/oiseau.mjs`, comportement dans `js/ops/oiseau.js`, mouvements dans `css/gestion.css`. Il suit la saisie, se cache les yeux devant le mot de passe, et reste immobile si l'appareil demande moins d'animations.
 - **Mode exemple** : un mois de ventes fictives, stocké à part (Réglages).
 
 ---
