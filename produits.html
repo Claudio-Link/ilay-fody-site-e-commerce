@@ -102,217 +102,211 @@
   <main id="contenu" tabindex="-1">
 
     <section class="shop" data-shop aria-labelledby="shop-title">
-      <div class="container">
-        <div class="shop__head">
+      <div class="container shop__layout">
+        <div class="shop__side">
           <h1 id="shop-title">Nos produits</h1>
-          <p class="lead">Une partie de nos étals, à composer en panier. Le reste vous attend en magasin.</p>
+          <form class="shop__tools" role="search" data-shop-form>
+            <div class="shop__search">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
+              <label class="sr-only" for="shop-q">Rechercher un produit</label>
+              <input id="shop-q" name="q" type="search" placeholder="Miel, fromage…" autocomplete="off" enterkeyhint="search">
+            </div>
+            <div class="shop__sort">
+              <label class="sr-only" for="shop-sort">Trier les produits</label>
+              <select id="shop-sort" name="tri">
+                <option value="">Par rayon</option>
+                <option value="prix">Prix croissant</option>
+                <option value="prix-desc">Prix décroissant</option>
+                <option value="nom">De A à Z</option>
+              </select>
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron-down"></use></svg>
+            </div>
+          </form>
+          <nav class="shop__index" aria-label="Rayons" data-shop-index>
+            <ul>
+              <li><a href="#fruits-legumes" data-chapter-link="fruits-legumes">Fruits &amp; légumes</a></li>
+              <li><a href="#cremerie" data-chapter-link="cremerie">Crèmerie</a></li>
+              <li><a href="#epicerie-fine" data-chapter-link="epicerie-fine">Épicerie fine</a></li>
+              <li><a href="#boulangerie" data-chapter-link="boulangerie">Boulangerie</a></li>
+              <li><a href="#glaces" data-chapter-link="glaces">Glaces &amp; boissons</a></li>
+            </ul>
+          </nav>
+          <div class="shop__cart" data-cart-filled hidden>
+            <p>Votre panier <strong data-cart-total>0 Ar</strong></p>
+            <a class="btn btn--primary" href="commande.html">Commander</a>
+          </div>
         </div>
-        <form class="shop__bar" role="search" data-shop-form>
-          <div class="shop__search">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
-            <label class="sr-only" for="shop-q">Rechercher un produit</label>
-            <input id="shop-q" name="q" type="search" placeholder="Miel, fromage, tomate…" autocomplete="off">
-          </div>
-          <div class="shop__sort">
-            <label for="shop-sort">Trier</label>
-            <select id="shop-sort" name="tri">
-              <option value="">Par rayon</option>
-              <option value="prix">Prix croissant</option>
-              <option value="prix-desc">Prix décroissant</option>
-              <option value="nom">De A à Z</option>
-            </select>
-          </div>
-          <div class="chips" role="group" aria-label="Filtrer par rayon">
-            <button type="button" class="chip" data-rayon-filter="" aria-pressed="true">Tout</button>
-            <button type="button" class="chip" data-rayon-filter="fruits-legumes" aria-pressed="false">Fruits &amp; légumes</button>
-            <button type="button" class="chip" data-rayon-filter="cremerie" aria-pressed="false">Crèmerie</button>
-            <button type="button" class="chip" data-rayon-filter="epicerie-fine" aria-pressed="false">Épicerie fine</button>
-            <button type="button" class="chip" data-rayon-filter="boulangerie" aria-pressed="false">Boulangerie</button>
-            <button type="button" class="chip" data-rayon-filter="glaces" aria-pressed="false">Glaces &amp; boissons</button>
-          </div>
-        </form>
-        <p class="shop__count" role="status" data-shop-count>10 produits</p>
-        <h2 class="sr-only">Liste des produits</h2>
-        <div class="product-grid" data-shop-grid>
+        <div class="shop__main" data-shop-results>
+        <p class="shop__count sr-only" role="status" data-shop-count></p>
+        <div class="chapters" data-shop-chapters>
+          <section class="chapter" id="fruits-legumes" data-chapter="fruits-legumes" aria-labelledby="rayon-fruits-legumes">
+            <header class="chapter__head"><h2 id="rayon-fruits-legumes">Fruits &amp; légumes</h2><p>Frais et de saison</p></header>
+            <div class="chapter__grid">
           <article class="product-card" data-product="tomate-cerise" data-rayon="fruits-legumes" data-price="30000" data-search="Tomate cerise Légumes Fruits & légumes Petites, sucrées, croquantes.">
-            <a class="product-card__link" href="produit/tomate-cerise.html">
-              <div class="product-card__media">
-                <img src="assets/images/products/tomate-cerise.jpg" alt="Tomates cerises fraîches" width="750" height="499" style="object-position:50% 50%;view-transition-name:p-tomate-cerise" loading="lazy" decoding="async">
-              </div>
-              <h3 class="product-card__title">Tomate cerise</h3>
-            </a>
+            <div class="product-card__media">
+              <img src="assets/images/products/tomate-cerise.jpg" alt="Tomates cerises fraîches" width="750" height="499" style="object-position:50% 50%;view-transition-name:p-tomate-cerise" loading="lazy" decoding="async">
+            </div>
+            <h3 class="product-card__title"><a class="product-card__link" href="produit/tomate-cerise.html">Tomate cerise</a></h3>
             <p class="product-card__desc">Petites, sucrées, croquantes.</p>
-            <div class="product-card__foot">
-              <div class="product-card__pricing"><p class="product-card__price">30&nbsp;000 <span class="product-card__unit">Ar / kg</span></p><p class="product-card__subtotal" data-subtotal="tomate-cerise" hidden></p></div>
-              <div class="qty" data-qty="tomate-cerise">
+            <div class="product-card__pricing"><p class="product-card__price">30&nbsp;000 <span class="product-card__unit">Ar / kg</span></p><p class="product-card__subtotal" data-subtotal="tomate-cerise" hidden></p></div>
+            <div class="product-card__buy"><div class="qty" data-qty="tomate-cerise">
               <button class="qty__add" type="button" data-qty-add aria-label="Ajouter Tomate cerise au panier"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><span>Ajouter</span></button>
               <div class="qty__stepper" hidden>
                 <button class="qty__btn" type="button" data-qty-dec aria-label="Diminuer la quantité de Tomate cerise"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button>
                 <span class="qty__value" data-qty-value>1</span>
                 <button class="qty__btn" type="button" data-qty-inc aria-label="Augmenter la quantité de Tomate cerise"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button>
               </div>
-            </div>
-            </div>
+            </div></div>
           </article>
           <article class="product-card" data-product="bananes" data-rayon="fruits-legumes" data-price="11000" data-search="Bananes Fruits Fruits & légumes Le fruit du quotidien, à point.">
-            <a class="product-card__link" href="produit/bananes.html">
-              <div class="product-card__media">
-                <img src="assets/images/products/bananes.jpeg" alt="Grappes de bananes fraîches" width="960" height="1074" style="object-position:50% 50%;view-transition-name:p-bananes" loading="lazy" decoding="async">
-              </div>
-              <h3 class="product-card__title">Bananes</h3>
-            </a>
+            <div class="product-card__media">
+              <img src="assets/images/products/bananes.jpeg" alt="Grappes de bananes fraîches" width="960" height="1074" style="object-position:50% 50%;view-transition-name:p-bananes" loading="lazy" decoding="async">
+            </div>
+            <h3 class="product-card__title"><a class="product-card__link" href="produit/bananes.html">Bananes</a></h3>
             <p class="product-card__desc">Le fruit du quotidien, à point.</p>
-            <div class="product-card__foot">
-              <div class="product-card__pricing"><p class="product-card__price">11&nbsp;000 <span class="product-card__unit">Ar / kg</span></p><p class="product-card__subtotal" data-subtotal="bananes" hidden></p></div>
-              <div class="qty" data-qty="bananes">
+            <div class="product-card__pricing"><p class="product-card__price">11&nbsp;000 <span class="product-card__unit">Ar / kg</span></p><p class="product-card__subtotal" data-subtotal="bananes" hidden></p></div>
+            <div class="product-card__buy"><div class="qty" data-qty="bananes">
               <button class="qty__add" type="button" data-qty-add aria-label="Ajouter Bananes au panier"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><span>Ajouter</span></button>
               <div class="qty__stepper" hidden>
                 <button class="qty__btn" type="button" data-qty-dec aria-label="Diminuer la quantité de Bananes"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button>
                 <span class="qty__value" data-qty-value>1</span>
                 <button class="qty__btn" type="button" data-qty-inc aria-label="Augmenter la quantité de Bananes"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button>
               </div>
-            </div>
-            </div>
+            </div></div>
           </article>
+            </div>
+          </section>
+          <section class="chapter" id="cremerie" data-chapter="cremerie" aria-labelledby="rayon-cremerie">
+            <header class="chapter__head"><h2 id="rayon-cremerie">Crèmerie</h2><p>Fromages, lait, œufs</p></header>
+            <div class="chapter__grid">
           <article class="product-card" data-product="galet-itremo" data-rayon="cremerie" data-price="140000" data-search="Galet d'Itremo Fromages Crèmerie Affiné avec soin, vendu au poids.">
-            <a class="product-card__link" href="produit/galet-itremo.html">
-              <div class="product-card__media">
-                <img src="assets/images/products/galet-d-itremo.jpg" alt="Fromage Galet d'Itremo entamé sur une planche" width="1425" height="1900" style="object-position:50% 55%;view-transition-name:p-galet-itremo" loading="lazy" decoding="async">
-              </div>
-              <h3 class="product-card__title">Galet d'Itremo</h3>
-            </a>
+            <div class="product-card__media">
+              <img src="assets/images/products/galet-d-itremo.jpg" alt="Fromage Galet d'Itremo entamé sur une planche" width="1425" height="1900" style="object-position:50% 55%;view-transition-name:p-galet-itremo" loading="lazy" decoding="async">
+            </div>
+            <h3 class="product-card__title"><a class="product-card__link" href="produit/galet-itremo.html">Galet d'Itremo</a></h3>
             <p class="product-card__desc">Affiné avec soin, vendu au poids.</p>
-            <div class="product-card__foot">
-              <div class="product-card__pricing"><p class="product-card__price">140&nbsp;000 <span class="product-card__unit">Ar / kg</span></p><p class="product-card__subtotal" data-subtotal="galet-itremo" hidden></p></div>
-              <div class="qty" data-qty="galet-itremo">
+            <div class="product-card__pricing"><p class="product-card__price">140&nbsp;000 <span class="product-card__unit">Ar / kg</span></p><p class="product-card__subtotal" data-subtotal="galet-itremo" hidden></p></div>
+            <div class="product-card__buy"><div class="qty" data-qty="galet-itremo">
               <button class="qty__add" type="button" data-qty-add aria-label="Ajouter Galet d'Itremo au panier"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><span>Ajouter</span></button>
               <div class="qty__stepper" hidden>
                 <button class="qty__btn" type="button" data-qty-dec aria-label="Diminuer la quantité de Galet d'Itremo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button>
                 <span class="qty__value" data-qty-value>1</span>
                 <button class="qty__btn" type="button" data-qty-inc aria-label="Augmenter la quantité de Galet d'Itremo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button>
               </div>
-            </div>
-            </div>
+            </div></div>
           </article>
           <article class="product-card" data-product="brin-ile-rouge" data-rayon="cremerie" data-price="" data-search="Brin Île Rouge Fromages Crèmerie Croûte orangée, pâte claire.">
-            <a class="product-card__link" href="produit/brin-ile-rouge.html">
-              <div class="product-card__media">
-                <img src="assets/images/products/brin-ile-rouge.jpg" alt="Fromage Brin Île Rouge à croûte orangée" width="1500" height="1365" style="object-position:50% 45%;view-transition-name:p-brin-ile-rouge" loading="lazy" decoding="async">
-              </div>
-              <h3 class="product-card__title">Brin Île Rouge</h3>
-            </a>
-            <p class="product-card__desc">Croûte orangée, pâte claire.</p>
-            <div class="product-card__foot">
-              <div class="product-card__pricing"><p class="product-card__unit">Prix en magasin</p><p class="product-card__subtotal" data-subtotal="brin-ile-rouge" hidden></p></div>
-              <a class="qty__add qty__ask" href="contact.html?produit=brin-ile-rouge" aria-label="Demander le prix de Brin Île Rouge">Demander le prix</a>
+            <div class="product-card__media">
+              <img src="assets/images/products/brin-ile-rouge.jpg" alt="Fromage Brin Île Rouge à croûte orangée" width="1500" height="1365" style="object-position:50% 45%;view-transition-name:p-brin-ile-rouge" loading="lazy" decoding="async">
             </div>
+            <h3 class="product-card__title"><a class="product-card__link" href="produit/brin-ile-rouge.html">Brin Île Rouge</a></h3>
+            <p class="product-card__desc">Croûte orangée, pâte claire.</p>
+            <a class="product-card__ask" href="contact.html?produit=brin-ile-rouge" aria-label="Demander le prix de Brin Île Rouge">Demander le prix</a>
           </article>
+            </div>
+          </section>
+          <section class="chapter" id="epicerie-fine" data-chapter="epicerie-fine" aria-labelledby="rayon-epicerie-fine">
+            <header class="chapter__head"><h2 id="rayon-epicerie-fine">Épicerie fine</h2><p>Miel, café, huile, confitures</p></header>
+            <div class="chapter__grid">
           <article class="product-card" data-product="cafe-blend" data-rayon="epicerie-fine" data-price="19000" data-search="Café blend 250 g Café et cacao Épicerie fine Madagascar Coffee Company, moulu.">
-            <a class="product-card__link" href="produit/cafe-blend.html">
-              <div class="product-card__media">
-                <img src="assets/images/products/cafe-blend-250g-mcc-moulu.jpeg" alt="Paquet de café blend moulu 250 g Madagascar Coffee Company" width="1024" height="1024" style="object-position:50% 50%;view-transition-name:p-cafe-blend" loading="lazy" decoding="async">
-              </div>
-              <h3 class="product-card__title">Café blend 250 g</h3>
-            </a>
+            <div class="product-card__media">
+              <img src="assets/images/products/cafe-blend-250g-mcc-moulu.jpeg" alt="Paquet de café blend moulu 250 g Madagascar Coffee Company" width="1024" height="1024" style="object-position:50% 50%;view-transition-name:p-cafe-blend" loading="lazy" decoding="async">
+            </div>
+            <h3 class="product-card__title"><a class="product-card__link" href="produit/cafe-blend.html">Café blend 250 g</a></h3>
             <p class="product-card__desc">Madagascar Coffee Company, moulu.</p>
-            <div class="product-card__foot">
-              <div class="product-card__pricing"><p class="product-card__price">19&nbsp;000 <span class="product-card__unit">Ar / pièce</span></p><p class="product-card__subtotal" data-subtotal="cafe-blend" hidden></p></div>
-              <div class="qty" data-qty="cafe-blend">
+            <div class="product-card__pricing"><p class="product-card__price">19&nbsp;000 <span class="product-card__unit">Ar / pièce</span></p><p class="product-card__subtotal" data-subtotal="cafe-blend" hidden></p></div>
+            <div class="product-card__buy"><div class="qty" data-qty="cafe-blend">
               <button class="qty__add" type="button" data-qty-add aria-label="Ajouter Café blend 250 g au panier"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><span>Ajouter</span></button>
               <div class="qty__stepper" hidden>
                 <button class="qty__btn" type="button" data-qty-dec aria-label="Diminuer la quantité de Café blend 250 g"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button>
                 <span class="qty__value" data-qty-value>1</span>
                 <button class="qty__btn" type="button" data-qty-inc aria-label="Augmenter la quantité de Café blend 250 g"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button>
               </div>
-            </div>
-            </div>
+            </div></div>
           </article>
           <article class="product-card" data-product="confiture-fraise" data-rayon="epicerie-fine" data-price="17300" data-search="Confiture de fraise 220 g Épicerie sucrée Épicerie fine Cuite au chaudron.">
-            <a class="product-card__link" href="produit/confiture-fraise.html">
-              <div class="product-card__media">
-                <img src="assets/images/products/confiture-de-fraise-220g.jpeg" alt="Pots de confiture de fraise 220 g" width="1600" height="757" style="object-position:42% 50%;view-transition-name:p-confiture-fraise" loading="lazy" decoding="async">
-              </div>
-              <h3 class="product-card__title">Confiture de fraise 220 g</h3>
-            </a>
+            <div class="product-card__media">
+              <img src="assets/images/products/confiture-de-fraise-220g.jpeg" alt="Pots de confiture de fraise 220 g" width="1600" height="757" style="object-position:42% 50%;view-transition-name:p-confiture-fraise" loading="lazy" decoding="async">
+            </div>
+            <h3 class="product-card__title"><a class="product-card__link" href="produit/confiture-fraise.html">Confiture de fraise 220 g</a></h3>
             <p class="product-card__desc">Cuite au chaudron.</p>
-            <div class="product-card__foot">
-              <div class="product-card__pricing"><p class="product-card__price">17&nbsp;300 <span class="product-card__unit">Ar / pièce</span></p><p class="product-card__subtotal" data-subtotal="confiture-fraise" hidden></p></div>
-              <div class="qty" data-qty="confiture-fraise">
+            <div class="product-card__pricing"><p class="product-card__price">17&nbsp;300 <span class="product-card__unit">Ar / pièce</span></p><p class="product-card__subtotal" data-subtotal="confiture-fraise" hidden></p></div>
+            <div class="product-card__buy"><div class="qty" data-qty="confiture-fraise">
               <button class="qty__add" type="button" data-qty-add aria-label="Ajouter Confiture de fraise 220 g au panier"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><span>Ajouter</span></button>
               <div class="qty__stepper" hidden>
                 <button class="qty__btn" type="button" data-qty-dec aria-label="Diminuer la quantité de Confiture de fraise 220 g"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button>
                 <span class="qty__value" data-qty-value>1</span>
                 <button class="qty__btn" type="button" data-qty-inc aria-label="Augmenter la quantité de Confiture de fraise 220 g"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button>
               </div>
-            </div>
-            </div>
+            </div></div>
           </article>
           <article class="product-card" data-product="miel-mokarana" data-rayon="epicerie-fine" data-price="" data-search="Miel de Mokarana 1 L Épicerie sucrée Épicerie fine Un litre, couleur ambre.">
-            <a class="product-card__link" href="produit/miel-mokarana.html">
-              <div class="product-card__media">
-                <img src="assets/images/products/miel-de-mokarana-1l.webp" alt="Bouteille d'un litre de miel de Mokarana" width="765" height="1024" style="object-position:50% 45%;view-transition-name:p-miel-mokarana" loading="lazy" decoding="async">
-              </div>
-              <h3 class="product-card__title">Miel de Mokarana 1 L</h3>
-            </a>
-            <p class="product-card__desc">Un litre, couleur ambre.</p>
-            <div class="product-card__foot">
-              <div class="product-card__pricing"><p class="product-card__unit">Prix en magasin</p><p class="product-card__subtotal" data-subtotal="miel-mokarana" hidden></p></div>
-              <a class="qty__add qty__ask" href="contact.html?produit=miel-mokarana" aria-label="Demander le prix de Miel de Mokarana 1 L">Demander le prix</a>
+            <div class="product-card__media">
+              <img src="assets/images/products/miel-de-mokarana-1l.webp" alt="Bouteille d'un litre de miel de Mokarana" width="765" height="1024" style="object-position:50% 45%;view-transition-name:p-miel-mokarana" loading="lazy" decoding="async">
             </div>
+            <h3 class="product-card__title"><a class="product-card__link" href="produit/miel-mokarana.html">Miel de Mokarana 1 L</a></h3>
+            <p class="product-card__desc">Un litre, couleur ambre.</p>
+            <a class="product-card__ask" href="contact.html?produit=miel-mokarana" aria-label="Demander le prix de Miel de Mokarana 1 L">Demander le prix</a>
           </article>
           <article class="product-card" data-product="huile-olive" data-rayon="epicerie-fine" data-price="" data-search="Huile d'olive vierge 0,5 L Épicerie salée Épicerie fine Maison Zanatany.">
-            <a class="product-card__link" href="produit/huile-olive.html">
-              <div class="product-card__media">
-                <img src="assets/images/products/huile-d-olive-verte-extra-0-5-l.jpeg" alt="Bouteille d'huile d'olive vierge Maison Zanatany" width="768" height="964" style="object-position:50% 60%;view-transition-name:p-huile-olive" loading="lazy" decoding="async">
-              </div>
-              <h3 class="product-card__title">Huile d'olive vierge 0,5 L</h3>
-            </a>
+            <div class="product-card__media">
+              <img src="assets/images/products/huile-d-olive-verte-extra-0-5-l.jpeg" alt="Bouteille d'huile d'olive vierge Maison Zanatany" width="768" height="964" style="object-position:50% 60%;view-transition-name:p-huile-olive" loading="lazy" decoding="async">
+            </div>
+            <h3 class="product-card__title"><a class="product-card__link" href="produit/huile-olive.html">Huile d'olive vierge 0,5 L</a></h3>
             <p class="product-card__desc">Maison Zanatany.</p>
-            <div class="product-card__foot">
-              <div class="product-card__pricing"><p class="product-card__unit">Prix en magasin</p><p class="product-card__subtotal" data-subtotal="huile-olive" hidden></p></div>
-              <a class="qty__add qty__ask" href="contact.html?produit=huile-olive" aria-label="Demander le prix de Huile d'olive vierge 0,5 L">Demander le prix</a>
-            </div>
+            <a class="product-card__ask" href="contact.html?produit=huile-olive" aria-label="Demander le prix de Huile d'olive vierge 0,5 L">Demander le prix</a>
           </article>
+            </div>
+          </section>
+          <section class="chapter chapter--solo" id="boulangerie" data-chapter="boulangerie" aria-labelledby="rayon-boulangerie">
+            <header class="chapter__head"><h2 id="rayon-boulangerie">Boulangerie</h2><p>Pains et pâtisseries</p></header>
+            <div class="chapter__grid">
           <article class="product-card" data-product="pain-campagne" data-rayon="boulangerie" data-price="" data-search="Pain de campagne Pains Boulangerie La boule, 500 à 600 g environ.">
-            <a class="product-card__link" href="produit/pain-campagne.html">
-              <div class="product-card__media">
-                <img src="assets/images/products/pain-campagne-boule-de-500g-600g-env.jpg" alt="Boule de pain de campagne farinée" width="459" height="542" style="object-position:50% 50%;view-transition-name:p-pain-campagne" loading="lazy" decoding="async">
-              </div>
-              <h3 class="product-card__title">Pain de campagne</h3>
-            </a>
-            <p class="product-card__desc">La boule, 500 à 600 g environ.</p>
-            <div class="product-card__foot">
-              <div class="product-card__pricing"><p class="product-card__unit">Prix en magasin</p><p class="product-card__subtotal" data-subtotal="pain-campagne" hidden></p></div>
-              <a class="qty__add qty__ask" href="contact.html?produit=pain-campagne" aria-label="Demander le prix de Pain de campagne">Demander le prix</a>
+            <div class="product-card__media">
+              <img src="assets/images/products/pain-campagne-boule-de-500g-600g-env.jpg" alt="Boule de pain de campagne farinée" width="459" height="542" style="object-position:50% 50%;view-transition-name:p-pain-campagne" loading="lazy" decoding="async">
             </div>
+            <h3 class="product-card__title"><a class="product-card__link" href="produit/pain-campagne.html">Pain de campagne</a></h3>
+            <p class="product-card__desc">La boule, 500 à 600 g environ.</p>
+            <a class="product-card__ask" href="contact.html?produit=pain-campagne" aria-label="Demander le prix de Pain de campagne">Demander le prix</a>
           </article>
+            </div>
+          </section>
+          <section class="chapter chapter--solo" id="glaces" data-chapter="glaces" aria-labelledby="rayon-glaces">
+            <header class="chapter__head"><h2 id="rayon-glaces">Glaces &amp; boissons</h2><p>Glaces artisanales</p></header>
+            <div class="chapter__grid">
           <article class="product-card" data-product="gelato-coco" data-rayon="glaces" data-price="30000" data-search="Gelato coco 350 ml Glaces et sorbets Glaces & boissons La Mia, texture crémeuse.">
-            <a class="product-card__link" href="produit/gelato-coco.html">
-              <div class="product-card__media">
-                <img src="assets/images/products/gelato-coco-350ml-de-lamia.jpeg" alt="Pot de gelato coco La Mia 350 ml" width="1024" height="768" style="object-position:50% 50%;view-transition-name:p-gelato-coco" loading="lazy" decoding="async">
-              </div>
-              <h3 class="product-card__title">Gelato coco 350 ml</h3>
-            </a>
+            <div class="product-card__media">
+              <img src="assets/images/products/gelato-coco-350ml-de-lamia.jpeg" alt="Pot de gelato coco La Mia 350 ml" width="1024" height="768" style="object-position:50% 50%;view-transition-name:p-gelato-coco" loading="lazy" decoding="async">
+            </div>
+            <h3 class="product-card__title"><a class="product-card__link" href="produit/gelato-coco.html">Gelato coco 350 ml</a></h3>
             <p class="product-card__desc">La Mia, texture crémeuse.</p>
-            <div class="product-card__foot">
-              <div class="product-card__pricing"><p class="product-card__price">30&nbsp;000 <span class="product-card__unit">Ar / pièce</span></p><p class="product-card__subtotal" data-subtotal="gelato-coco" hidden></p></div>
-              <div class="qty" data-qty="gelato-coco">
+            <div class="product-card__pricing"><p class="product-card__price">30&nbsp;000 <span class="product-card__unit">Ar / pièce</span></p><p class="product-card__subtotal" data-subtotal="gelato-coco" hidden></p></div>
+            <div class="product-card__buy"><div class="qty" data-qty="gelato-coco">
               <button class="qty__add" type="button" data-qty-add aria-label="Ajouter Gelato coco 350 ml au panier"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><span>Ajouter</span></button>
               <div class="qty__stepper" hidden>
                 <button class="qty__btn" type="button" data-qty-dec aria-label="Diminuer la quantité de Gelato coco 350 ml"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button>
                 <span class="qty__value" data-qty-value>1</span>
                 <button class="qty__btn" type="button" data-qty-inc aria-label="Augmenter la quantité de Gelato coco 350 ml"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button>
               </div>
-            </div>
-            </div>
+            </div></div>
           </article>
+            </div>
+          </section>
+          <section class="store" data-chapter="" aria-labelledby="rayon-magasin">
+            <h2 id="rayon-magasin">Le reste vous attend à Androhibe.</h2>
+            <p>Boucherie et charcuterie, santé et bien-être, maison et entretien&nbsp;: ces rayons se visitent sur place, au Centre de Gaïa.</p>
+            <p class="open-status" data-open-status>Lundi au samedi, 8h à 18h</p>
+            <a class="btn btn--outline" href="https://www.google.com/maps/search/?api=1&amp;query=Androhibe%20Centre%20de%20Gaia%20Antananarivo" target="_blank" rel="noopener">Voir l'itinéraire <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>
+          </section>
         </div>
+        <div class="shop__flat" data-shop-flat hidden></div>
         <div class="shop__empty" data-shop-empty hidden>
           <h2>Rien à ce nom sur le site.</h2>
           <p>Nous l'avons peut-être en magasin. Appelez-nous au <a href="tel:+261376069493">+261&nbsp;37&nbsp;60&nbsp;694&nbsp;93</a>, ou repartez de la liste complète.</p>
           <button class="btn btn--outline" type="button" data-shop-reset>Voir tous les produits</button>
         </div>
         <p class="product-note">Prix indicatifs en ariary, susceptibles d'évoluer selon les arrivages.</p>
+        </div>
       </div>
     </section>
   </main>

@@ -72,8 +72,7 @@
    Reduced motion / coarse pointer refinements
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .btn:hover,
-  .product-card:hover .product-card__media img {
+  .btn:hover {
     transform: none;
   }
 }

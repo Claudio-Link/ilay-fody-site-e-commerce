@@ -23,20 +23,30 @@ const price = (p) =>
     ? `<p class="product-card__price">${fmt(p.price)} <span class="product-card__unit">Ar / ${p.unit}</span></p>`
     : `<p class="product-card__unit">Prix en magasin</p>`;
 
+/* Le lien du titre couvre toute la carte ; le bouton d'ajout est posé sur la photo. */
 const card = (p, r) => `
           <article class="product-card" data-product="${p.id}" data-rayon="${p.rayon}" data-price="${p.price ?? ""}" data-search="${plain(`${p.name} ${p.type} ${rayonOf(p).name} ${p.desc}`)}">
-            <a class="product-card__link" href="${r}produit/${p.id}.html">
-              <div class="product-card__media">
-                <img src="${r}assets/images/products/${p.img}" alt="${p.alt}" width="${p.w}" height="${p.h}" style="object-position:${p.pos};view-transition-name:p-${p.id}" loading="lazy" decoding="async">
-              </div>
-              <h3 class="product-card__title">${p.name}</h3>
-            </a>
-            <p class="product-card__desc">${p.desc}</p>
-            <div class="product-card__foot">
-              <div class="product-card__pricing">${price(p)}<p class="product-card__subtotal" data-subtotal="${p.id}" hidden></p></div>
-              ${qty(p, r)}
+            <div class="product-card__media">
+              <img src="${r}assets/images/products/${p.img}" alt="${p.alt}" width="${p.w}" height="${p.h}" style="object-position:${p.pos};view-transition-name:p-${p.id}" loading="lazy" decoding="async">
             </div>
+            <h3 class="product-card__title"><a class="product-card__link" href="${r}produit/${p.id}.html">${p.name}</a></h3>
+            <p class="product-card__desc">${p.desc}</p>
+            ${p.price
+    ? `<div class="product-card__pricing">${price(p)}<p class="product-card__subtotal" data-subtotal="${p.id}" hidden></p></div>
+            <div class="product-card__buy">${qty(p, r)}</div>`
+    : `<a class="product-card__ask" href="${r}contact.html?produit=${p.id}" aria-label="Demander le prix de ${p.name}">Demander le prix</a>`}
           </article>`;
+
+/* Chapitre d'un rayon : la composition des photos dépend du nombre de produits. */
+const chapter = (x, r) => {
+  const items = PRODUCTS.filter((p) => p.rayon === x.id);
+  return items.length ? `
+          <section class="chapter${items.length === 1 ? " chapter--solo" : ""}" id="${x.id}" data-chapter="${x.id}" aria-labelledby="rayon-${x.id}">
+            <header class="chapter__head"><h2 id="rayon-${x.id}">${x.name}</h2><p>${x.note}</p></header>
+            <div class="chapter__grid">${items.map((p) => card(p, r)).join("")}
+            </div>
+          </section>` : "";
+};
 
 const pageHero = (title, lead, extra = "") => `
     <section class="page-hero">
@@ -194,41 +204,54 @@ const produits = {
   desc: "Fruits, légumes, fromages, pain, épicerie fine et glaces artisanales : parcourez la sélection Ilay Fody et composez votre panier.",
   body: (r) => `
     <section class="shop" data-shop aria-labelledby="shop-title">
-      <div class="container">
-        <div class="shop__head">
+      <div class="container shop__layout">
+        <div class="shop__side">
           <h1 id="shop-title">Nos produits</h1>
-          <p class="lead">Une partie de nos étals, à composer en panier. Le reste vous attend en magasin.</p>
+          <form class="shop__tools" role="search" data-shop-form>
+            <div class="shop__search">
+              ${icon("search")}
+              <label class="sr-only" for="shop-q">Rechercher un produit</label>
+              <input id="shop-q" name="q" type="search" placeholder="Miel, fromage…" autocomplete="off" enterkeyhint="search">
+            </div>
+            <div class="shop__sort">
+              <label class="sr-only" for="shop-sort">Trier les produits</label>
+              <select id="shop-sort" name="tri">
+                <option value="">Par rayon</option>
+                <option value="prix">Prix croissant</option>
+                <option value="prix-desc">Prix décroissant</option>
+                <option value="nom">De A à Z</option>
+              </select>
+              ${icon("chevron-down")}
+            </div>
+          </form>
+          <nav class="shop__index" aria-label="Rayons" data-shop-index>
+            <ul>
+              ${RAYONS.map((x) => `<li><a href="#${x.id}" data-chapter-link="${x.id}">${x.name}</a></li>`).join("\n              ")}
+            </ul>
+          </nav>
+          <div class="shop__cart" data-cart-filled hidden>
+            <p>Votre panier <strong data-cart-total>0 Ar</strong></p>
+            <a class="btn btn--primary" href="${r}commande.html">Commander</a>
+          </div>
         </div>
-        <form class="shop__bar" role="search" data-shop-form>
-          <div class="shop__search">
-            ${icon("search")}
-            <label class="sr-only" for="shop-q">Rechercher un produit</label>
-            <input id="shop-q" name="q" type="search" placeholder="Miel, fromage, tomate…" autocomplete="off">
-          </div>
-          <div class="shop__sort">
-            <label for="shop-sort">Trier</label>
-            <select id="shop-sort" name="tri">
-              <option value="">Par rayon</option>
-              <option value="prix">Prix croissant</option>
-              <option value="prix-desc">Prix décroissant</option>
-              <option value="nom">De A à Z</option>
-            </select>
-          </div>
-          <div class="chips" role="group" aria-label="Filtrer par rayon">
-            <button type="button" class="chip" data-rayon-filter="" aria-pressed="true">Tout</button>
-            ${RAYONS.map((x) => `<button type="button" class="chip" data-rayon-filter="${x.id}" aria-pressed="false">${x.name}</button>`).join("\n            ")}
-          </div>
-        </form>
-        <p class="shop__count" role="status" data-shop-count>${PRODUCTS.length} produits</p>
-        <h2 class="sr-only">Liste des produits</h2>
-        <div class="product-grid" data-shop-grid>${PRODUCTS.map((p) => card(p, r)).join("")}
+        <div class="shop__main" data-shop-results>
+        <p class="shop__count sr-only" role="status" data-shop-count></p>
+        <div class="chapters" data-shop-chapters>${RAYONS.map((x) => chapter(x, r)).join("")}
+          <section class="store" data-chapter="" aria-labelledby="rayon-magasin">
+            <h2 id="rayon-magasin">Le reste vous attend à Androhibe.</h2>
+            <p>Boucherie et charcuterie, santé et bien-être, maison et entretien : ces rayons se visitent sur place, au Centre de Gaïa.</p>
+            <p class="open-status" data-open-status>Lundi au samedi, 8h à 18h</p>
+            <a class="btn btn--outline" href="${SITE.map}" target="_blank" rel="noopener">Voir l'itinéraire ${icon("arrow-up-right")}</a>
+          </section>
         </div>
+        <div class="shop__flat" data-shop-flat hidden></div>
         <div class="shop__empty" data-shop-empty hidden>
           <h2>Rien à ce nom sur le site.</h2>
           <p>Nous l'avons peut-être en magasin. Appelez-nous au <a href="tel:${SITE.tel}">${SITE.telLabel}</a>, ou repartez de la liste complète.</p>
           <button class="btn btn--outline" type="button" data-shop-reset>Voir tous les produits</button>
         </div>
         <p class="product-note">Prix indicatifs en ariary, susceptibles d'évoluer selon les arrivages.</p>
+        </div>
       </div>
     </section>`
 };

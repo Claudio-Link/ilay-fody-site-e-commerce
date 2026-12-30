@@ -123,7 +123,7 @@ Clarté avant complexité · hiérarchie visuelle · cohérence · accessibilit�
 | Page | Rôle |
 |---|---|
 | `index.html` | Scène d'accueil, rayons, sélection, promesses, visite |
-| `produits.html` | Catalogue : recherche, filtre par rayon, tri (reflétés dans l'URL) |
+| `produits.html` | Catalogue par chapitres : sommaire des rayons qui suit la lecture, recherche et tri (dans l'URL) |
 | `produit/*.html` | Une fiche par produit |
 | `a-propos.html`, `engagements.html` | La maison et ses six promesses |
 | `contact.html` | Coordonnées, horaires du jour, formulaire |

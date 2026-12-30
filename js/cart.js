@@ -148,7 +148,9 @@
         var qty = getQty(control.getAttribute("data-qty"));
         control.querySelector("[data-qty-add]").hidden = qty > 0;
         control.querySelector(".qty__stepper").hidden = qty === 0;
-        if (qty) control.querySelector("[data-qty-value]").textContent = number(qty);
+        if (!qty) return;
+        var sold = catalog[control.getAttribute("data-qty")].unit;
+        control.querySelector("[data-qty-value]").textContent = number(qty) + (sold === "kg" ? "\u00a0kg" : "");
       });
       $$("[data-subtotal]").forEach(function (el) {
         var key = el.getAttribute("data-subtotal"), qty = getQty(key);
