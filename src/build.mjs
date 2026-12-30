@@ -20,7 +20,7 @@ for (const page of process.argv.includes("--exemple") ? [...PAGES, exemplePage()
 }
 
 const catalog = Object.fromEntries(
-  PRODUCTS.map((p) => [p.id, { name: p.name, price: p.price, unit: p.unit, step: p.step, image: "assets/images/products/" + p.img }])
+  PRODUCTS.map((p) => [p.id, { name: p.name, rayon: p.rayon, price: p.price, unit: p.unit, step: p.step, image: "assets/images/products/" + p.img }])
 );
 writeFileSync(out("js/catalog.js"),
   `/* Généré par src/build.mjs depuis src/data.mjs : ne pas modifier. */

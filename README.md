@@ -129,6 +129,7 @@ Clarté avant complexité · hiérarchie visuelle · cohérence · accessibilit�
 | `a-propos.html`, `engagements.html` | La maison et ses six promesses |
 | `contact.html` | Coordonnées, horaires du jour, formulaire |
 | `commande.html` | Panier, retrait ou livraison, jour souhaité, bon de commande envoyé par e-mail |
+| `mon-compte.html` | Vitrail du client, coordonnées, dernière commande, habitudes (gardés dans son navigateur) |
 | `mes-commandes.html` | Commandes du client, gardées dans son navigateur (nom et téléphone, sans mot de passe) |
 | `faq.html`, `mentions-legales.html`, `confidentialite.html`, `404.html` | Aide et informations |
 

@@ -1,6 +1,7 @@
 import { SITE, RAYONS, PRODUCTS, VALUES, FAQ } from "./data.mjs";
 import { FERMETURES, exemple, hours } from "./fermetures.mjs";
 import { icon } from "./layout.mjs";
+import { OPS_RAYONS } from "./ops.mjs";
 import { chaume, feuillage, feuille, perchoir } from "./oiseau.mjs";
 
 const fmt = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, "&nbsp;");
@@ -552,8 +553,25 @@ ${field("order-note", "Un mot pour la boutique", `<textarea class="field__textar
     </section>`
 };
 
+/* Connexion et onglets, communs à « Mon compte » et « Mes commandes ». */
+const connect = (title, lead) => `        <div class="order__empty orders__out" data-orders-out>
+          <div>
+            <h1 data-orders-title tabindex="-1">${title}</h1>
+            <p class="lead">${lead}</p>
+            <form class="form" data-form="client" novalidate>
+${field("client-name", "Nom", `<input class="field__input" id="client-name" name="name" type="text" autocomplete="name" required minlength="2" aria-describedby="client-name-error">`, "Merci d'indiquer votre nom.")}
+${field("client-phone", "Téléphone", `<input class="field__input" id="client-phone" name="phone" type="tel" autocomplete="tel" required pattern="[+\\d][\\d \\u00a0.\\-]{7,}" aria-describedby="client-phone-error">`, "Merci d'indiquer un numéro où vous joindre.")}
+              <p class="form__status" role="status" aria-live="polite"></p>
+              <button class="btn btn--primary btn--lg" type="submit">Se connecter</button>
+              <p class="form__note">Vos informations sont gardées dans ce navigateur, sans mot de passe. Vous ne les verrez pas depuis un autre appareil.</p>
+            </form>
+          </div>
+          <div class="order__bird">${fody}</div>
+        </div>`;
+const accountTabs = (file) => `<nav class="account-tabs" aria-label="Espace client">${[["mon-compte.html", "Mon compte"], ["mes-commandes.html", "Mes commandes"]].map(([h, l]) => `<a href="${h}"${h === file ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>`;
+
 const mesCommandes = {
-  file: "mes-commandes.html",
+  file: "mes-commandes.html", section: "mon-compte.html",
   title: "Mes commandes · Ilay Fody",
   desc: "Retrouvez vos commandes passées à la boutique Ilay Fody et recommandez en un geste.",
   noindex: true,
@@ -561,21 +579,9 @@ const mesCommandes = {
   body: (r) => `
     <section class="order orders" data-orders>
       <div class="container">
-        <div class="order__empty orders__out" data-orders-out>
-          <div>
-            <h1 data-orders-title tabindex="-1">Mes commandes</h1>
-            <p class="lead">Connectez-vous avec le nom et le téléphone de votre commande.</p>
-            <form class="form" data-form="client" novalidate>
-${field("client-name", "Nom", `<input class="field__input" id="client-name" name="name" type="text" autocomplete="name" required minlength="2" aria-describedby="client-name-error">`, "Merci d'indiquer votre nom.")}
-${field("client-phone", "Téléphone", `<input class="field__input" id="client-phone" name="phone" type="tel" autocomplete="tel" required pattern="[+\\d][\\d \\u00a0.\\-]{7,}" aria-describedby="client-phone-error">`, "Merci d'indiquer un numéro où vous joindre.")}
-              <p class="form__status" role="status" aria-live="polite"></p>
-              <button class="btn btn--primary btn--lg" type="submit">Se connecter</button>
-              <p class="form__note">Vos commandes sont gardées dans ce navigateur, sans mot de passe. Vous ne les verrez pas depuis un autre appareil.</p>
-            </form>
-          </div>
-          <div class="order__bird">${fody}</div>
-        </div>
+${connect("Mes commandes", "Connectez-vous avec le nom et le téléphone de votre commande.")}
         <div data-orders-in hidden>
+          ${accountTabs("mes-commandes.html")}
           <div class="orders__head">
             <div>
               <h1 data-orders-hello tabindex="-1">Bonjour.</h1>
@@ -590,6 +596,83 @@ ${field("client-phone", "Téléphone", `<input class="field__input" id="client-p
           </div>
           <ul class="orders__list" data-orders-list></ul>
           <p class="orders__info" data-orders-info hidden>La boutique confirme chaque commande directement avec vous : cette page ne suit pas sa préparation. Une question ? <a href="tel:${SITE.tel}">${SITE.telLabel}</a></p>
+        </div>
+      </div>
+    </section>`
+};
+
+const monCompte = {
+  file: "mon-compte.html",
+  title: "Mon compte · Ilay Fody",
+  desc: "Vos coordonnées, votre dernière commande et vos produits habituels chez Ilay Fody.",
+  noindex: true,
+  scripts: ["js/mes-commandes.js", "js/mon-compte.js"],
+  body: (r) => `
+    <section class="order orders account" data-account>
+      <div class="container">
+${connect("Mon compte", "Connectez-vous avec votre nom et votre téléphone.")}
+        <div data-orders-in hidden>
+          ${accountTabs("mon-compte.html")}
+          <div class="account__hero">
+            <div>
+              <h1 data-account-hello tabindex="-1">Bonjour.</h1>
+              <h2>Votre vitrail</h2>
+              <p>Chaque produit commandé pose un verre à la couleur de son rayon. Le dessin est tracé à partir de votre numéro.</p>
+              <p class="account__count" data-account-count></p>
+              <ul class="account__legend">
+                ${OPS_RAYONS.filter((x) => RAYONS.some((y) => y.id === x.id)).map((x) => `<li data-rayon="${x.id}" data-color="${x.color}"><i style="background:${x.color}"></i>${RAYONS.find((y) => y.id === x.id).name}</li>`).join("\n                ")}
+              </ul>
+            </div>
+            <canvas class="account__rosace" data-rosace role="img" aria-label="Votre vitrail"></canvas>
+          </div>
+          <section class="account__usual" aria-labelledby="usual-title" hidden>
+            <h2 id="usual-title">Vos habitudes</h2>
+            <ul class="more__list" data-account-usual></ul>
+          </section>
+          <div class="order__grid account__grid">
+            <section aria-labelledby="profile-title">
+              <h2 id="profile-title">Vos coordonnées</h2>
+              <p class="account__hint">Elles remplissent d'avance votre prochaine commande.</p>
+              <form data-form="profile" novalidate>
+                <div class="step__pair">
+${field("profile-name", "Nom", `<input class="field__input" id="profile-name" name="name" type="text" autocomplete="name" required minlength="2" aria-describedby="profile-name-error">`, "Merci d'indiquer votre nom.")}
+${field("profile-phone", "Téléphone", `<input class="field__input" id="profile-phone" name="phone" type="tel" autocomplete="tel" required pattern="[+\\d][\\d \\u00a0.\\-]{7,}" aria-describedby="profile-phone-error">`, "Merci d'indiquer un numéro où vous joindre.")}
+                </div>
+${field("profile-place", "Adresse de livraison", `<input class="field__input" id="profile-place" name="place" type="text" autocomplete="street-address" placeholder="Quartier, rue, repère">`, "", false)}
+                <fieldset class="pick pick--mode account__mode">
+                  <legend class="field__label">D'habitude</legend>
+                  <label><input type="radio" name="mode" value="Retrait en boutique" checked><span class="pick__face">${icon("shopping-bag")}<strong>Je passe la prendre</strong><span>Centre de Gaïa, Androhibe</span></span></label>
+                  <label><input type="radio" name="mode" value="Livraison à confirmer"><span class="pick__face">${icon("map-pin")}<strong>Je me fais livrer</strong><span>Mardi ou vendredi, à confirmer</span></span></label>
+                </fieldset>
+                <p class="form__status" role="status" aria-live="polite"></p>
+                <button class="btn btn--primary btn--lg" type="submit">Enregistrer</button>
+              </form>
+            </section>
+            <aside class="account__last" aria-labelledby="last-title">
+              <h2 id="last-title">Dernière commande</h2>
+              <div data-account-last-block hidden>
+                <div class="ticket"><div class="ticket__paper" data-account-last></div></div>
+                <a class="link-arrow" href="${r}mes-commandes.html">Toutes mes commandes ${icon("arrow-right")}</a>
+              </div>
+              <div data-account-first hidden>
+                <p class="account__hint">Rien encore. Les étals vous attendent.</p>
+                <a class="btn btn--primary" href="${r}produits.html">Choisir des produits ${icon("arrow-right")}</a>
+              </div>
+            </aside>
+          </div>
+          <section class="account__data" aria-labelledby="data-title">
+            <div>
+              <h2 id="data-title">Vos données</h2>
+              <p>Tout ce que vous voyez ici est gardé sur cet appareil, et nulle part ailleurs. <a href="${r}confidentialite.html">Confidentialité</a></p>
+            </div>
+            <div class="account__leave">
+              <button class="btn btn--outline" type="button" data-orders-leave>Se déconnecter</button>
+              <button class="account__erase" type="button" data-account-erase>Effacer mes données</button>
+              <p data-account-sure hidden>Effacer vos coordonnées et vos commandes de cet appareil ?
+                <button class="account__erase is-danger" type="button" data-account-yes>Oui, tout effacer</button>
+                <button class="account__erase" type="button" data-account-no>Garder</button></p>
+            </div>
+          </section>
         </div>
       </div>
     </section>`
@@ -635,7 +718,8 @@ const confidentialite = legal("confidentialite.html", "Confidentialité", "Quell
         <p class="lead">Ce site ne dépose pas de cookie, ne mesure pas votre visite et n'enregistre rien sur un serveur.</p>
         <h2>Votre panier</h2>
         <p>Les produits choisis et leurs quantités sont gardés dans votre navigateur, sur votre appareil, pour que vous les retrouviez à la prochaine visite. « Vider le panier » les efface.</p>
-        <h2>Mes commandes</h2>
+        <h2>Mon compte et mes commandes</h2>
+        <p>Vos coordonnées, votre adresse de livraison et votre préférence de retrait restent dans votre navigateur. « Effacer mes données », dans Mon compte, les supprime avec vos commandes.</p>
         <p>Si vous laissez la case cochée au moment de commander, votre nom, votre téléphone et le détail de la commande sont gardés dans votre navigateur, sur votre appareil. « Retirer de la liste » efface une commande. « Se déconnecter » efface votre nom et votre numéro de la page, mais garde les commandes pour votre retour : sur un appareil partagé, retirez-les d'abord ou décochez la case.</p>
         <h2>Vos messages et commandes</h2>
         <p>Les formulaires préparent un e-mail dans votre propre messagerie. Votre nom, votre téléphone et votre message ne nous parviennent que si vous l'envoyez. Ils servent uniquement à vous répondre et à préparer votre commande.</p>
@@ -655,4 +739,4 @@ const notFound = {
           </div>`)
 };
 
-export const PAGES = [home, produits, annonces, ...productPages, apropos, engagements, contact, commande, mesCommandes, faq, mentions, confidentialite, notFound];
+export const PAGES = [home, produits, annonces, ...productPages, apropos, engagements, contact, commande, monCompte, mesCommandes, faq, mentions, confidentialite, notFound];

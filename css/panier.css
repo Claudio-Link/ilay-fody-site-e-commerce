@@ -378,6 +378,7 @@
 }
 
 .more__name {
+  text-wrap: balance;
   display: block;
   font-size: var(--text-sm);
   font-weight: 600;
@@ -930,6 +931,219 @@ h1 + .step {
   margin-top: var(--space-12);
   font-size: var(--text-sm);
   color: var(--color-text-subtle);
+}
+
+/* Mon compte ------------------------------------------------------------------ */
+.account-tabs {
+  display: flex;
+  gap: var(--space-6);
+  margin-bottom: clamp(1.5rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.account-tabs a {
+  margin-bottom: -1px;
+  padding-block: 0.75rem;
+  border-bottom: 2px solid transparent;
+  font-weight: 600;
+  color: var(--color-text-subtle);
+}
+
+.account-tabs a:hover,
+.account-tabs [aria-current] {
+  color: var(--color-primary);
+}
+
+.account-tabs [aria-current] {
+  border-color: var(--color-primary);
+}
+
+.account h2 {
+  font-size: var(--text-h3);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.account__hero {
+  display: grid;
+  gap: var(--space-8) clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+
+.account__hero h1 {
+  overflow-wrap: anywhere;
+}
+
+.account__hero h2 {
+  margin-block: var(--space-6) var(--space-2);
+}
+
+.account__hero p {
+  max-width: 46ch;
+}
+
+.account__hero .account__count {
+  margin-top: var(--space-3);
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.account__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-subtle);
+}
+
+.account__legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.account__legend i {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 0.125rem 0.375rem 0.125rem 0.375rem;
+}
+
+/* Cerclé de blanc, comme le médaillon du logo. */
+.account__rosace {
+  display: block;
+  width: min(100%, 26rem);
+  aspect-ratio: 1;
+  justify-self: center;
+  border: 0.625rem solid var(--color-surface);
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-border), 0 20px 44px rgba(23, 77, 50, 0.13);
+}
+
+.account__usual,
+.account__grid,
+.account__data {
+  margin-top: clamp(3rem, 7vw, 5.5rem);
+}
+
+.account__usual h2,
+.account__last h2 {
+  margin-bottom: var(--space-4);
+}
+
+.account__usual .more__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1rem;
+}
+
+.account__hint {
+  margin-block: 0.25rem var(--space-6);
+  color: var(--color-text-subtle);
+}
+
+.account__mode {
+  margin-block: var(--space-6);
+}
+
+.account__mode legend {
+  margin-bottom: 0.5rem;
+}
+
+.account [data-form="profile"] .form__status {
+  margin-bottom: var(--space-4);
+}
+
+.account__last .ticket {
+  position: static;
+}
+
+.account__last .ticket__head {
+  padding-block: 1.5rem 1rem;
+}
+
+.account__last h3 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-primary);
+}
+
+.account__photos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.account__photos img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 0.1875rem 0.875rem 0.1875rem 0.875rem;
+  object-fit: cover;
+}
+
+.account__last .ticket__total {
+  margin-bottom: 1.25rem;
+}
+
+.account__last .link-arrow {
+  display: inline-flex;
+  margin-top: var(--space-6);
+}
+
+.account__data {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-12);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.account__data p {
+  max-width: 52ch;
+  margin-top: 0.25rem;
+  color: var(--color-text-subtle);
+}
+
+.account__leave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.account__data a,
+.account__erase {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-sage);
+  text-underline-offset: 4px;
+}
+
+.account__erase {
+  padding: 0.625rem 0;
+  margin-right: 1rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.account__erase.is-danger {
+  color: var(--color-error);
+}
+
+@media (min-width: 40em) {
+  .account__usual .more__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 48em) {
+  .account__hero {
+    grid-template-columns: 1.15fr 1fr;
+  }
 }
 
 /* Panier vide --------------------------------------------------------------- */

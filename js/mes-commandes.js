@@ -29,7 +29,26 @@
 
   app.client = {
     get: function () { var c = read(CLIENT, null); return c && ((c.name && c.phone) || OPEN) ? c : null; },
-    set: function (name, phone) { var c = { name: name.trim(), phone: phone.trim() }; write(CLIENT, c); return c; },
+    /* Adresse et préférence : celles données, sinon celles de la dernière commande. */
+    set: function (name, phone, place, mode) {
+      var c = { name: name.trim(), phone: phone.trim(), place: place || "", mode: mode || "" };
+      var last = digits(c.phone) && !mode ? all().filter(function (o) { return digits(o.phone) === digits(c.phone); }).pop() : null;
+      if (last) { c.place = last.place; c.mode = last.mode; }
+      write(CLIENT, c);
+      return c;
+    },
+    /* Un nouveau numéro emporte les commandes de l'ancien. */
+    update: function (name, phone, place, mode) {
+      var old = this.get();
+      if (old && digits(old.phone)) write(ORDERS, all().map(function (o) { if (digits(o.phone) === digits(old.phone)) o.phone = phone.trim(); return o; }));
+      return this.set(name, phone, place, mode);
+    },
+    seed: function () { var c = this.get(); return Number(digits(c ? c.phone : "")) % 2147483645 + 1; },
+    erase: function () {
+      var gone = this.orders().map(function (o) { return o.id; });
+      write(ORDERS, all().filter(function (o) { return gone.indexOf(o.id) < 0; }));
+      this.leave();
+    },
     leave: function () { try { localStorage.removeItem(CLIENT); } catch (e) { /* rien à effacer */ } },
     orders: function () {
       var c = this.get();
@@ -66,10 +85,33 @@
     remove: function (id) { write(ORDERS, all().filter(function (o) { return o.id !== id; })); }
   };
 
+  /* Connexion et déconnexion, communes à « Mon compte » et « Mes commandes ». */
+  app.client.gate = function (page, show) {
+    var form = page.querySelector('[data-form="client"]');
+    function enter() {
+      app.client.set(form.elements.name.value, form.elements.phone.value);
+      form.querySelector(".form__status").className = "form__status";
+      window.scrollTo({ top: 0, behavior: "instant" });
+      show("title");
+    }
+    if (OPEN) form.addEventListener("submit", function (event) { event.preventDefault(); enter(); });
+    else app.initForm(form, enter);
+    page.querySelector("[data-orders-leave]").addEventListener("click", function () {
+      app.client.leave();
+      form.reset();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      show("title");
+    });
+    window.addEventListener("storage", function (event) {
+      if (event.key === CLIENT || event.key === ORDERS || event.key === null) show(null);
+    });
+    show(null);
+  };
+
   app.initMesCommandes = function () {
     var page = document.querySelector("[data-orders]");
     if (!page) return;
-    var form = page.querySelector('[data-form="client"]'), list = page.querySelector("[data-orders-list]");
+    var list = page.querySelector("[data-orders-list]");
     var status = document.querySelector("[data-cart-status]"), hours = app.hours, asking = null;
 
     function el(tag, className, text) {
@@ -184,22 +226,6 @@
       if (target) target.focus();
     }
 
-    function enter() {
-      app.client.set(form.elements.name.value, form.elements.phone.value);
-      form.querySelector(".form__status").className = "form__status";
-      window.scrollTo({ top: 0, behavior: "instant" });
-      show("title");
-    }
-    if (OPEN) form.addEventListener("submit", function (event) { event.preventDefault(); enter(); });
-    else app.initForm(form, enter);
-    page.querySelector("[data-orders-leave]").addEventListener("click", function () {
-      app.client.leave();
-      form.reset();
-      show("title");
-    });
-    window.addEventListener("storage", function (event) {
-      if (event.key === CLIENT || event.key === ORDERS || event.key === null) show(null);
-    });
-    show(null);
+    app.client.gate(page, show);
   };
 })();

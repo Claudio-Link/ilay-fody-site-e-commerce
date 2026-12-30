@@ -285,7 +285,7 @@
       });
       var added = button.getAttribute("data-line-add");
       if (added) {
-        setQty(added, 1);
+        if (!getQty(added)) setQty(added, 1);
         focusIn('[data-line-inc="' + added + '"]');
       }
       if (button.hasAttribute("data-undo") && undo) {

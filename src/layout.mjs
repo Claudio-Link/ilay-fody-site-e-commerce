@@ -75,7 +75,7 @@ ${active === "annonces.html" ? "" : `  <a class="closure-bar" href="${r}annonces
         </ul>
       </nav>
       <div class="header-actions">
-        <a class="orders-link" href="${r}mes-commandes.html"${current("mes-commandes.html")} aria-label="Mes commandes" title="Mes commandes">${icon("receipt")}</a>
+        <a class="orders-link" href="${r}mon-compte.html"${current("mon-compte.html")} aria-label="Mon compte" title="Mon compte">${icon("user")}</a>
         <a class="cart-button" href="${r}commande.html" data-cart-open>
           ${icon("shopping-bag")}
           <span class="cart-button__label">Panier</span>
@@ -93,7 +93,7 @@ ${active === "annonces.html" ? "" : `  <a class="closure-bar" href="${r}annonces
   <div class="mobile-menu" id="mobile-menu" aria-hidden="true" inert>
     <nav aria-label="Navigation mobile">
       <ul class="mobile-menu__nav">
-        ${[["index.html", "Accueil"], ...NAV, ["mes-commandes.html", "Mes commandes"], ["faq.html", "Questions fréquentes"]].map(([h, l]) => `<li><a class="mobile-nav-link" href="${r}${h}"${current(h)}>${l}</a></li>`).join("\n        ")}
+        ${[["index.html", "Accueil"], ...NAV, ["mon-compte.html", "Mon compte"], ["mes-commandes.html", "Mes commandes"], ["faq.html", "Questions fréquentes"]].map(([h, l]) => `<li><a class="mobile-nav-link" href="${r}${h}"${current(h)}>${l}</a></li>`).join("\n        ")}
       </ul>
     </nav>
     <div class="mobile-menu__footer">
@@ -130,6 +130,7 @@ ${p.body(r)}
             <li><a href="${r}a-propos.html">À propos</a></li>
             <li><a href="${r}engagements.html">Nos engagements</a></li>
             <li><a href="${r}annonces.html">Annonces</a></li>
+            <li><a href="${r}mon-compte.html">Mon compte</a></li>
             <li><a href="${r}mes-commandes.html">Mes commandes</a></li>
             <li><a href="${r}faq.html">Questions fréquentes</a></li>
             <li><a href="${r}contact.html">Contact</a></li>

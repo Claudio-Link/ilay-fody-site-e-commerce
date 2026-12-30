@@ -24,6 +24,8 @@
     if (client) {
       f.name.value = client.name;
       f.phone.value = client.phone;
+      f.place.value = client.place || "";
+      if (client.mode) f.mode.value = client.mode;
       form.querySelector("[data-keep]").hidden = true;
     }
 
