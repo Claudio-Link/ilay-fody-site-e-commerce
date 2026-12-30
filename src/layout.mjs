@@ -1,5 +1,6 @@
 /* Gabarit commun : head, header, footer, panier. */
 import { SITE, RAYONS } from "./data.mjs";
+import { FERMETURES } from "./fermetures.mjs";
 import { readFileSync } from "node:fs";
 
 const sprite = readFileSync(new URL("./icons.svg", import.meta.url), "utf8").trim();
@@ -9,6 +10,7 @@ export const icon = (id, cls = "") =>
 
 const NAV = [
   ["produits.html", "Nos produits"],
+  ["annonces.html", "Annonces"],
   ["a-propos.html", "À propos"],
   ["engagements.html", "Nos engagements"],
   ["contact.html", "Contact"]
@@ -23,6 +25,7 @@ export function layout(p) {
   const url = SITE.url + (p.file === "index.html" ? "" : p.file);
   const image = SITE.url + (p.image || "assets/images/hero-marche.webp");
   const active = p.section || p.file;
+  const closures = p.closures || FERMETURES;
   const current = (h) => (h === active ? ` aria-current="${h === p.file ? "page" : "true"}"` : "");
 
   return `<!DOCTYPE html>
@@ -56,7 +59,8 @@ ${p.noindex ? `  <meta name="robots" content="noindex">` : `  <link rel="canonic
   <a class="skip-link" href="#contenu">Aller au contenu</a>
   ${sprite}
 
-  <header class="site-header" id="site-header">
+${active === "annonces.html" ? "" : `  <a class="closure-bar" href="${r}annonces.html" data-closure-bar hidden><span data-closure-text></span> <span class="closure-bar__more">Voir l'annonce</span></a>
+`}  <header class="site-header" id="site-header">
     <div class="container site-header__inner">
       <a class="brand" href="${r}index.html" aria-label="Ilay Fody, accueil">
         <img class="brand__mark" src="${r}assets/images/logo-ilay-fody.png" alt="" width="330" height="330">
@@ -124,6 +128,7 @@ ${p.body(r)}
           <ul class="footer__list">
             <li><a href="${r}a-propos.html">À propos</a></li>
             <li><a href="${r}engagements.html">Nos engagements</a></li>
+            <li><a href="${r}annonces.html">Annonces</a></li>
             <li><a href="${r}faq.html">Questions fréquentes</a></li>
             <li><a href="${r}contact.html">Contact</a></li>
           </ul>
@@ -171,13 +176,15 @@ ${p.body(r)}
   </div>
   <div class="sr-only" role="status" aria-live="polite" data-cart-status></div>
 
+${closures.length ? `  <script type="application/json" id="fermetures">${JSON.stringify(closures).replace(/</g, "\\u003c")}</script>
+` : ""}  <script src="${r}js/horaires.js" defer></script>
   <script src="${r}js/catalog.js" defer></script>
   <script src="${r}js/navigation.js" defer></script>
   <script src="${r}js/animations.js" defer></script>
   <script src="${r}js/glass.js" defer></script>
   <script src="${r}js/interactions.js" defer></script>
   <script src="${r}js/cart.js" defer></script>
-  <script src="${r}js/main.js" defer></script>
+${(p.scripts || []).map((x) => `  <script src="${r}${x}" defer></script>\n`).join("")}  <script src="${r}js/main.js" defer></script>
 </body>
 </html>
 `;

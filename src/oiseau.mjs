@@ -58,13 +58,7 @@ const toes = ["M164 179C163 186 160 190 154 193", "M169 182C167 189 163 194 158 
 const clips = Object.entries({ head: HEAD, body: BODY, tail: TAIL, wing: WING }).map(([k, d]) => `<clipPath id="v-${k}"><path d="${d}"/></clipPath>`).join("")
   + [["el", EL], ["er", ER]].map(([k, [x, y, a, b]]) => `<clipPath id="v-${k}"><ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}"/></clipPath>`).join("");
 
-export const oiseau = `<svg class="fody" id="fody" viewBox="-6 -2 342 334" aria-hidden="true" focusable="false">
-      <defs>${clips}<clipPath id="v-rose"><circle cx="165" cy="165" r="153"/></clipPath></defs>
-      <g stroke="${LEAD}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
-        <circle cx="165" cy="165" r="164" fill="${LEAD}" stroke="none"/><circle cx="165" cy="165" r="160.500" fill="#fff" stroke="none"/><circle cx="165" cy="165" r="155.500" fill="${LEAD}" stroke="none"/>
-        <g clip-path="url(#v-rose)" stroke-width="2.600">${glass(WINDOW)}</g>
-        <g stroke-width="2">${draw([[G, "M66 84C62 56 82 28 114 17C115 42 98 72 66 84Z"], [G, "M72 112C72 94 82 85 98 82C98 97 88 108 72 112Z"], [G, "M64 97C50 92 43 80 43 66C57 71 65 82 64 97Z"]])}<path d="M82 128C70 112 64 98 60 62M66 84C80 62 94 40 114 17M72 112L98 82" fill="none"/></g>
-        <g class="fody__bird">
+const bird = `        <g class="fody__bird">
           <g transform="translate(379 4) scale(-1 1)"><g id="aile-loin"></g></g>
           <g class="fody__tail">${shape("tail", TAIL, tailGlass)}</g>
           ${shape("body", BODY, bodyGlass)}
@@ -80,7 +74,52 @@ export const oiseau = `<svg class="fody" id="fody" viewBox="-6 -2 342 334" aria-
           <g class="fody__wing">${wing}</g>
           <g id="aile"></g>
         </g>
-        <path fill="#549a35" d="M8 85L322 273V288L8 100Z" stroke-width="3.200"/><path fill="#2f7430" d="M8 94L322 282V288L8 100Z"/><path fill="none" stroke-width="2" d="M50 110L46 123M112 147L107 160M143 166L139 179M232 219L228 232M290 254L286 267"/>
-        <path d="${toes}" fill="none" stroke-width="6.500"/><path d="${toes}" fill="none" stroke="#f2dcdc" stroke-width="3.600" stroke-dasharray="4 1.300" stroke-linecap="butt"/>
+`;
+const feet = `        <path d="${toes}" fill="none" stroke-width="6.500"/><path d="${toes}" fill="none" stroke="#f2dcdc" stroke-width="3.600" stroke-dasharray="4 1.300" stroke-linecap="butt"/>`;
+
+export const oiseau = `<svg class="fody" id="fody" viewBox="-6 -2 342 334" aria-hidden="true" focusable="false">
+      <defs>${clips}<clipPath id="v-rose"><circle cx="165" cy="165" r="153"/></clipPath></defs>
+      <g stroke="${LEAD}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="165" cy="165" r="164" fill="${LEAD}" stroke="none"/><circle cx="165" cy="165" r="160.500" fill="#fff" stroke="none"/><circle cx="165" cy="165" r="155.500" fill="${LEAD}" stroke="none"/>
+        <g clip-path="url(#v-rose)" stroke-width="2.600">${glass(WINDOW)}</g>
+        <g stroke-width="2">${draw([[G, "M66 84C62 56 82 28 114 17C115 42 98 72 66 84Z"], [G, "M72 112C72 94 82 85 98 82C98 97 88 108 72 112Z"], [G, "M64 97C50 92 43 80 43 66C57 71 65 82 64 97Z"]])}<path d="M82 128C70 112 64 98 60 62M66 84C80 62 94 40 114 17M72 112L98 82" fill="none"/></g>
+${bird}        <path fill="#549a35" d="M8 85L322 273V288L8 100Z" stroke-width="3.200"/><path fill="#2f7430" d="M8 94L322 282V288L8 100Z"/><path fill="none" stroke-width="2" d="M50 110L46 123M112 147L107 160M143 166L139 179M232 219L228 232M290 254L286 267"/>
+${feet}
       </g>
     </svg>`.replace(/(\.\d)00\b/g, "$1");
+
+/* Feuille de bambou couchée vers la droite, tige à l'origine : 100 de long. */
+const LEAF = "M0 0C16 -15 52 -20 100 -2C62 13 20 14 0 0Z";
+export const leaf = (x, y, angle, size, fill, line = "") =>
+  `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size})"><path fill="${fill}" d="${LEAF}"/>${line && `<path fill="none" d="M4 0C34 -5 66 -5 96 -2"/>`}</g>`;
+
+/* Page Annonces : le même fody, sans médaillon, sur une branche qui sort de l'écran.
+   La branche garde la pente du logo. */
+const slope = (x) => 85 + 0.5987 * (x - 8);
+const joints = [50, 112, 232, 300, 372, 440, 512].map((x) => `M${x} ${slope(x).toFixed(1)}l-4 13`).join("");
+export const perchoir = `<svg class="perchoir" data-perchoir viewBox="0 0 420 345" aria-hidden="true" focusable="false">
+      <defs>${clips}</defs>
+      <g stroke="${LEAD}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+        <g stroke-width="2">${leaf(14, 92, -118, 0.78, "#3a7d32", 1)}${leaf(10, 92, -164, 0.62, "#549a35", 1)}${leaf(302, 262, -52, 0.86, "#3a7d32", 1)}${leaf(306, 264, -14, 0.7, "#549a35", 1)}${leaf(376, 312, 98, 0.8, "#3a7d32", 1)}</g>
+        <g class="pancarte" data-pancarte><path d="M20 98L8 172M78 132L88 172" fill="none" stroke-width="2.400"/>
+          <rect class="pancarte__face" x="-10" y="170" width="116" height="50" rx="7" stroke-width="3.200"/><rect x="-4.500" y="175.500" width="105" height="39" rx="3.500" fill="none" stroke="#fff" stroke-width="1.200" opacity="0.7"/>
+          <circle cx="8" cy="173" r="2.600" fill="#f2dcdc"/><circle cx="88" cy="173" r="2.600" fill="#f2dcdc"/>
+          <text class="pancarte__text" x="48" y="204" text-anchor="middle" stroke="none" data-pancarte-text>8h à 18h</text></g>
+${bird.replace(/<g transform="translate\(379 4\)[^\n]*\n/, "\n").replace('<g id="aile"></g>', "")}
+        <path fill="#549a35" d="M4 82.600L620 ${slope(620).toFixed(1)}v15L4 97.600Z" stroke-width="3.200"/><path fill="#2f7430" d="M4 91.600L620 ${(slope(620) + 9).toFixed(1)}v6L4 97.600Z"/><path fill="none" stroke-width="2" d="${joints}"/>
+${feet}
+      </g>
+    </svg>`.replace(/(\.\d)00\b/g, "$1");
+
+/* Ombre de feuillage : des rameaux pendants, floutés par la feuille de style. */
+const twig = (x, y, angle, size) => `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size})"><path d="M0 0C120 14 240 10 380 40" fill="none" stroke="currentColor" stroke-width="5"/>${
+  [[70, 8, 38, 1.1], [90, 9, -30, 0.95], [160, 12, 30, 1.3], [185, 12, -36, 1.1], [250, 15, 42, 1.25], [275, 18, -22, 1.2], [340, 31, 34, 1.2], [350, 33, -14, 1.1], [380, 40, 12, 1.3]].map((l) => leaf(...l, "currentColor")).join("")}</g>`;
+export const feuillage = `<svg viewBox="0 0 1400 800" preserveAspectRatio="xMaxYMin slice" aria-hidden="true" focusable="false">${
+  twig(1390, 20, 158, 1.5)}${twig(1410, 250, 172, 1.25)}${twig(1180, -30, 128, 1.35)}${twig(760, -60, 110, 1.2)}${twig(1420, 560, 190, 1.1)}</svg>`;
+
+/* Chaume vertical : un motif d'entrenœuds, répété sur toute la hauteur. */
+export const chaume = `<svg aria-hidden="true" focusable="false"><defs><pattern id="chaume" width="100%" height="168" patternUnits="userSpaceOnUse">
+        <rect width="100%" height="168" fill="#549a35"/><rect x="62%" width="38%" height="168" fill="#2f7430"/><rect y="0" width="100%" height="2.500" fill="${LEAD}"/><rect y="5" width="100%" height="1.500" fill="${LEAD}" opacity="0.5"/>
+      </pattern></defs><rect width="100%" height="100%" fill="url(#chaume)"/></svg>`;
+
+export const feuille = `<svg class="news__leaf" viewBox="0 -34 100 68" aria-hidden="true" focusable="false"><g stroke="${LEAD}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${leaf(0, 0, -22, 0.98, "#3a7d32", 1)}${leaf(0, 2, 16, 0.72, "#549a35", 1)}</g></svg>`;

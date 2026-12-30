@@ -51,23 +51,28 @@
     });
   }
 
-  /* Statut d'ouverture, à l'heure d'Antananarivo (UTC+3, sans heure d'été) - */
+  /* Statut d'ouverture et bandeau de fermeture (calculs : js/horaires.js) -- */
   function initHours() {
-    var now = new Date(Date.now() + 3 * 3600 * 1000);
-    var day = now.getUTCDay();
-    var hour = now.getUTCHours() + now.getUTCMinutes() / 60;
-    var open = day !== 0 && hour >= 8 && hour < 18;
-    var text;
-
-    if (open) text = "Ouvert en ce moment, jusqu'à 18h";
-    else if (day !== 0 && hour < 8) text = "Fermé, ouvre aujourd'hui à 8h";
-    else if (day === 6 || day === 0) text = "Fermé, ouvre lundi à 8h";
-    else text = "Fermé, ouvre demain à 8h";
+    var hours = app.hours, list = app.closures(), now = Date.now();
+    var day = hours.local(now).weekday;
+    var open = hours.isOpen(now, list);
+    var text = hours.statusText(now, list);
 
     Array.prototype.forEach.call(document.querySelectorAll("[data-open-status]"), function (el) {
       el.textContent = text;
       el.classList.add(open ? "is-open" : "is-closed");
     });
+
+    var bar = document.querySelector("[data-closure-bar]");
+    var soon = list.filter(function (c) { return hours.shuts(c) && c.end > now && c.start - now < 7 * hours.DAY; })[0];
+    if (bar && soon) {
+      var d = hours.describe(soon, list);
+      var begins = soon.start <= now ? "La boutique est fermée." :
+        "La boutique sera fermée " + (d.sameDay ? hours.dateText(d.first) : "du " + hours.dateText(d.first) + " au " + hours.dateText(d.last)) + (d.from ? " à partir de " + d.from : "") + ".";
+      bar.querySelector("[data-closure-text]").textContent = begins + " Réouverture " + hours.dateText(d.back) + " à " + hours.hourText(d.back) + ".";
+      bar.href = bar.getAttribute("href") + "#" + soon.id;
+      bar.hidden = false;
+    }
 
     var row = document.querySelector('[data-hours] [data-day="' + day + '"]');
     if (row) row.setAttribute("aria-current", "date");

@@ -9,7 +9,7 @@
   var app = window.IlayFody || {};
 
   function boot() {
-    ["initNavigation", "initAnimations", "initGlass", "initInteractions", "initCart"].forEach(function (name) {
+    ["initNavigation", "initAnimations", "initGlass", "initInteractions", "initCart", "initAnnonces"].forEach(function (name) {
       if (typeof app[name] === "function") {
         try {
           app[name]();

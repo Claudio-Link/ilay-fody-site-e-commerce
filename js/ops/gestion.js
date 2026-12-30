@@ -431,7 +431,12 @@
       list.length > 0 && h("ul.rows", null, list.map(function (c) {
         return h("li", null, h("div", null, h("span", null, h("strong", null, CLOSED[c.type] + (c.weekday === null ? "" : ", chaque " + WEEK[c.weekday])), "Du " + stamp(c.start) + " au " + stamp(c.end) + (c.note ? ", " + c.note : "")),
           h("button.text-btn.text-btn--danger", { "aria-label": "Supprimer la fermeture du " + stamp(c.start), on: { click: function () { ui.attempt(function () { store.update(function (db) { db.closures = db.closures.filter(function (x) { return x.id !== c.id; }); }); }); } } }, "Supprimer")));
-      })), button("Ajouter une fermeture", "btn--outline", closureSheet, "plus"));
+      })), h("div.row", null, button("Ajouter une fermeture", "btn--outline", closureSheet, "plus"),
+        button("Exporter fermetures.json", "btn--outline", function () {
+          var out = list.map(function (c) { return { type: c.type, start: c.start, end: c.end, weekday: c.weekday, note: c.note }; });
+          ui.download("fermetures.json", JSON.stringify(out, null, 2) + "\n", "application/json");
+        }, "download")),
+      h("p", null, "Pour les annoncer sur le site : exportez le fichier, placez-le dans src/ puis relancez node src/build.mjs."));
   }
   function closureSheet() {
     var today = store.dayKey(Date.now());

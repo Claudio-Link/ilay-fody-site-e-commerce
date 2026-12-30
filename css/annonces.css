@@ -1,0 +1,548 @@
+/* ==========================================================================
+   annonces.css
+   Fermetures de la boutique : le fody et sa pancarte ouvert / fermé, le
+   calendrier, un bambou qui pousse avec la lecture, une feuille par avis.
+   ========================================================================== */
+.news-hero {
+  position: relative;
+  overflow: clip;
+  background-color: #f3f4e8;
+}
+
+.news-hero__inner {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: min(38rem, calc(100svh - var(--header-height)));
+}
+
+.news-hero__copy {
+  position: relative;
+  z-index: 1;
+  padding-block: 3rem;
+}
+
+.news-hero h1 {
+  max-width: 9ch;
+  font-size: clamp(3.25rem, 7.4vw, 6.25rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.news-hero__copy > p:not(.open-status) {
+  max-width: 34ch;
+  margin-block: var(--space-6);
+  font-size: var(--text-body-lg);
+  line-height: 1.55;
+}
+
+/* Ombres de feuillage sur le mur : floues, lentes, jamais devant le texte. */
+.shade {
+  position: absolute;
+  inset: -12%;
+  color: var(--color-primary);
+  opacity: 0.13;
+  transform-origin: 100% 0;
+  animation: shade-sway 11s ease-in-out infinite alternate;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.shade svg {
+  width: 100%;
+  height: 100%;
+  filter: blur(9px);
+}
+
+@keyframes shade-sway {
+  from { transform: rotate(-1.2deg) translateX(-0.5%); }
+  to { transform: rotate(1.6deg) translateX(0.8%); }
+}
+
+/* Le fody : mêmes tracés que l'écran de connexion (src/oiseau.mjs). */
+.perchoir {
+  --gx: -0.5;
+  --gy: 0.3;
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.perchoir .fody__head,
+.perchoir .fody__face,
+.perchoir .fody__pupil { transition: transform 0.35s ease-out; }
+.perchoir .fody__head { transform-origin: 188px 84px; transform: rotate(calc(var(--gx) * 5deg + var(--gy) * -2deg)); }
+.perchoir .fody__face { transform: translate(calc(var(--gx) * 3px), calc(var(--gy) * 2.5px)); }
+.perchoir .fody__pupil { transform: translate(calc(var(--gx) * 2.4px), calc(var(--gy) * 2.4px)); }
+.perchoir .fody__eye { transform-box: fill-box; transform-origin: center; animation: news-blink 5.2s infinite; }
+.perchoir .fody__bird { transform-origin: 172px 190px; animation: news-breathe 3.6s ease-in-out infinite; }
+.perchoir .fody__tail { transform-origin: 136px 232px; animation: news-tail 6.5s ease-in-out infinite; }
+
+/* La pancarte se balance sous la branche. */
+.pancarte {
+  transform-origin: 48px 116px;
+  animation: pancarte-swing 4.8s ease-in-out infinite alternate;
+}
+
+.pancarte__face { fill: var(--color-primary); }
+.pancarte.is-closed .pancarte__face { fill: var(--glass-red); }
+.pancarte__text { fill: #fff; font: 800 25px var(--font-display); letter-spacing: -0.02em; }
+
+@keyframes pancarte-swing {
+  from { transform: rotate(-2.2deg); }
+  to { transform: rotate(2.2deg); }
+}
+
+@keyframes news-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.08); } }
+@keyframes news-breathe { 50% { transform: scale(1.012, 1.022); } }
+@keyframes news-tail { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(5deg); } 86% { transform: rotate(-4deg); } }
+
+@media (max-width: 47.99em) {
+  .news-hero__inner {
+    min-height: 0;
+    padding-bottom: 19rem;
+  }
+
+  .news-hero__copy {
+    padding-bottom: 0;
+  }
+
+  .perchoir {
+    right: 0;
+    bottom: -1.5rem;
+    width: min(22rem, 86vw);
+  }
+}
+
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .news-hero__copy > p:not(.open-status) {
+    max-width: 24ch;
+  }
+}
+
+@media (min-width: 48em) {
+  .perchoir {
+    right: -2rem;
+    top: 50%;
+    width: min(54%, 41rem);
+    translate: 0 -46%;
+  }
+}
+
+/* Calendrier --------------------------------------------------------------- */
+.agenda {
+  padding-top: clamp(3rem, 7vw, 5.5rem);
+}
+
+.agenda__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.agenda__head h2 {
+  font-size: var(--text-h3);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.agenda__head p {
+  font-size: var(--text-sm);
+  color: var(--color-text-subtle);
+}
+
+.agenda__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(0.1875rem, 0.6vw, 0.5rem);
+}
+
+.day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(4.25rem, 8vw, 6.25rem);
+  padding: clamp(0.375rem, 1vw, 0.875rem);
+  border-radius: 0.25rem clamp(0.75rem, 2vw, 1.5rem) 0.25rem clamp(0.75rem, 2vw, 1.5rem);
+  background-color: var(--color-sage-soft);
+  color: var(--color-primary-active);
+  font-size: clamp(0.625rem, 1.1vw, 0.8125rem);
+  line-height: 1.25;
+}
+
+.day__date {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.7vw, 1.375rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.day__month {
+  font-weight: 600;
+}
+
+.day__state {
+  margin-top: auto;
+  font-weight: 600;
+}
+
+.day--sunday {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  color: var(--color-text-subtle);
+}
+
+.day--closed {
+  background-color: var(--glass-red);
+  color: #fff;
+}
+
+.day--part {
+  background-color: var(--glass-orange);
+}
+
+.day.is-past {
+  opacity: 0.45;
+}
+
+.day.is-today {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.news-demo {
+  padding: 0.625rem var(--container-pad);
+  background-color: var(--color-orange-soft);
+  color: #6b3a0b;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Téléphone : les jours ordinaires se passent d'horaires, les exceptions ressortent. */
+@media (max-width: 39.99em) {
+  .day {
+    min-height: 4rem;
+    padding: 0.3125rem 0.25rem 0.375rem 0.3125rem;
+    letter-spacing: -0.02em;
+  }
+
+  .day--open .day__state {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Bandeau des autres pages, une semaine avant une fermeture. */
+.closure-bar {
+  display: block;
+  padding: 0.6875rem var(--container-pad);
+  background-color: var(--glass-red);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.closure-bar[hidden] {
+  display: none;
+}
+
+.closure-bar__more {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Le fil des avis ------------------------------------------------------ */
+.news {
+  --stem: 0.625rem;
+  --lane: 3.25rem;
+  position: relative;
+  display: grid;
+  gap: clamp(4rem, 10vw, 8.5rem);
+  margin-top: clamp(3rem, 7vw, 5.5rem);
+  padding-block: clamp(3rem, 8vw, 7rem);
+}
+
+/* Le bambou est déjà poussé sans JavaScript ; js/annonces.js règle --grow. */
+.news__stem {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--stem);
+  height: 100%;
+  clip-path: polygon(0 0, 100% 0, 100% calc(var(--grow, 100%) - 1.25rem), 0 var(--grow, 100%));
+}
+
+.news__stem svg {
+  width: 100%;
+  height: 100%;
+}
+
+.news__item {
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+  padding-left: var(--lane);
+  scroll-margin-top: calc(var(--header-height) + 2rem);
+}
+
+.news__leaf {
+  position: absolute;
+  top: 1.5rem;
+  left: calc(var(--stem) / 2);
+  width: 2.75rem;
+  overflow: visible;
+  transform-origin: 0 50%;
+}
+
+.js .news__leaf {
+  transform: scale(0) rotate(50deg);
+  transition: transform 900ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.js .is-grown .news__leaf {
+  transform: none;
+}
+
+/* Photos en forme de feuille : deux coins pleins, deux coins vifs. */
+.news__media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 5 / 4;
+  border-radius: 0.5rem clamp(5rem, 12vw, 10rem) 0.5rem clamp(5rem, 12vw, 10rem);
+  background-color: var(--color-sage-soft);
+}
+
+.news__item:nth-of-type(even) .news__media {
+  border-radius: clamp(5rem, 12vw, 10rem) 0.5rem clamp(5rem, 12vw, 10rem) 0.5rem;
+}
+
+/* La date en très grand : rouge du logo quand tout ferme, orange pour un service. */
+.news__date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 1.5rem;
+  background-color: var(--glass-red);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.news__date--retrait,
+.news__date--livraison {
+  background-color: var(--glass-orange);
+  color: var(--color-primary-active);
+}
+
+.news__date strong {
+  display: flex;
+  align-items: center;
+  gap: 0.14em;
+  font-size: clamp(5rem, 12vw, 10.5rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+}
+
+.news__date strong:has(i) {
+  font-size: clamp(3.75rem, 8.4vw, 7.5rem);
+}
+
+.news__date sup {
+  align-self: flex-start;
+  font-size: 0.3em;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.news__date i {
+  width: 0.32em;
+  height: 0.07em;
+  background-color: currentcolor;
+}
+
+.news__part {
+  margin-top: 0.375rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.news__copy {
+  align-self: center;
+}
+
+.news__type {
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-secondary-strong);
+}
+
+.news__type span:not(:empty) {
+  display: inline-block;
+  margin-left: 0.75rem;
+  padding: 0.1875rem 0.625rem;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-orange-soft);
+  color: #7a430d;
+}
+
+.news__copy h2 {
+  max-width: 18ch;
+  margin-top: var(--space-2);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.news__copy > p:not(.news__type) {
+  max-width: 46ch;
+  margin-top: var(--space-4);
+  line-height: 1.65;
+}
+
+.news__copy > .news__back {
+  font-size: var(--text-body-lg);
+}
+
+.news__back strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-primary);
+}
+
+.news__services {
+  max-width: 26rem;
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.news__services li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: 0.625rem;
+  border-bottom: 1px solid var(--color-border-strong);
+  font-size: var(--text-sm);
+}
+
+.news__services .is-shut {
+  font-weight: 600;
+  color: var(--glass-red);
+}
+
+.news__services .is-shut span {
+  color: var(--color-text);
+}
+
+.news__services .is-on {
+  color: var(--color-secondary-strong);
+}
+
+.news__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.news__share {
+  min-height: 2.75rem;
+  padding: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-subtle);
+}
+
+.news__share:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.news__empty {
+  padding-block: var(--section-space);
+}
+
+.news__empty h2 {
+  font-size: var(--text-h2);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.news__empty a {
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.news__empty p {
+  max-width: 46ch;
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 48em) {
+  .news {
+    --stem: 0.75rem;
+    --lane: clamp(7rem, 12vw, 11rem);
+  }
+
+  .news__stem {
+    left: calc(50% - var(--stem) / 2);
+  }
+
+  .news__item {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--lane);
+    padding-left: 0;
+  }
+
+  .news__item:nth-of-type(even) .news__media {
+    order: 1;
+  }
+
+  .news__leaf {
+    top: 50%;
+    left: 50%;
+    width: calc(var(--lane) * 0.42);
+    margin-top: -2rem;
+  }
+
+  .news__item:nth-of-type(even) .news__leaf {
+    scale: -1 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shade,
+  .perchoir * {
+    animation: none;
+  }
+
+  .js .news__leaf {
+    transition: none;
+  }
+}

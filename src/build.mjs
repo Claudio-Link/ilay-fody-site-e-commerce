@@ -1,9 +1,9 @@
 /* Génère les pages HTML statiques, js/catalog.js et sitemap.xml.
-   Usage : node src/build.mjs   (aucune dépendance) */
+   Usage : node src/build.mjs [--exemple]   (aucune dépendance) */
 import { writeFileSync, mkdirSync } from "node:fs";
 import { SITE, PRODUCTS } from "./data.mjs";
 import { layout } from "./layout.mjs";
-import { PAGES } from "./pages.mjs";
+import { PAGES, exemplePage } from "./pages.mjs";
 import { OPS_PAGES, OPS_RAYONS, opsLayout } from "./ops.mjs";
 
 const out = (file) => new URL("../" + file, import.meta.url);
@@ -13,7 +13,8 @@ mkdirSync(out("produit/"), { recursive: true });
 const typo = (html) =>
   html.replace(/>[^<]+/g, (t) => t.replace(/ ([:;?!»])/g, "&nbsp;$1").replace(/« /g, "«&nbsp;"));
 
-for (const page of PAGES) {
+/* --exemple : ajoute annonces-exemple.html, avec des fermetures fictives (ignorée par git). */
+for (const page of process.argv.includes("--exemple") ? [...PAGES, exemplePage()] : PAGES) {
   const body = page.body;
   writeFileSync(out(page.file), layout({ ...page, body: (r) => typo(body(r)) }));
 }

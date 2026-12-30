@@ -1,5 +1,7 @@
 import { SITE, RAYONS, PRODUCTS, VALUES, FAQ } from "./data.mjs";
+import { FERMETURES, exemple, hours } from "./fermetures.mjs";
 import { icon } from "./layout.mjs";
+import { chaume, feuillage, feuille, perchoir } from "./oiseau.mjs";
 
 const fmt = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, "&nbsp;");
 const rayonOf = (p) => RAYONS.find((x) => x.id === p.rayon);
@@ -256,6 +258,75 @@ const produits = {
     </section>`
 };
 
+/* --- Annonces de fermeture ------------------------------------------------ */
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const TITLES = { magasin: "La boutique est fermée.", retrait: "Pas de retrait de commande.", livraison: "Pas de livraison." };
+const SERVICES = [["Boutique", "fermée", ["magasin"]], ["Retrait des commandes", "suspendu", ["magasin", "retrait"]], ["Livraison", "suspendue", ["magasin", "livraison"]]];
+
+const avis = (c, list, r) => {
+  const d = hours.describe(c, list), a = hours.local(d.first), z = hours.local(d.last);
+  const nth = (n) => (n === 1 ? "1<sup>er</sup>" : n);
+  const date = d.sameDay
+    ? `<span>${hours.DAYS[a.weekday]}</span><strong>${nth(a.date)}</strong><span>${hours.MONTHS[a.month]} ${a.year}</span>`
+    : `<span>${hours.DAYS[a.weekday]} au ${hours.DAYS[z.weekday]}</span><strong>${nth(a.date)}<i aria-hidden="true"></i><span class="sr-only"> au </span>${nth(z.date)}</strong><span>${d.sameMonth ? "" : hours.MONTHS[a.month] + " au "}${d.sameMonth ? "" : z.date + " "}${hours.MONTHS[z.month]} ${z.year}</span>`;
+  const part = [d.from && `à partir de ${d.from}`, d.until && `jusqu'à ${d.until}`].filter(Boolean).join(", ");
+  const back = `${hours.dateText(d.back)} à ${hours.hourText(d.back)}`;
+  return `
+          <article class="news__item" id="${c.id}" data-news-item data-start="${c.start}" data-end="${c.end}" aria-labelledby="titre-${c.id}">
+            ${feuille}
+            <div class="news__media news__date news__date--${c.type}">${date}${part ? `<span class="news__part">${part}</span>` : ""}</div>
+            <div class="news__copy">
+              <p class="news__type">${c.note ? esc(c.note) : "Fermeture exceptionnelle"}<span data-when></span></p>
+              <h2 id="titre-${c.id}">${c.type === "magasin" && d.sameDay && d.from ? `La boutique ferme à ${d.from}.` : TITLES[c.type]}</h2>
+              ${c.weekday !== null ? `<p>Seulement le ${hours.DAYS[c.weekday]}, pendant cette période.</p>\n              ` : ""}<p class="news__back">${c.type === "magasin" ? "Réouverture" : "Reprise"} <strong>${back}</strong></p>
+              <ul class="news__services">
+                ${SERVICES.map(([name, off, by]) => { const shut = by.includes(c.type); return `<li class="${shut ? "is-shut" : "is-on"}"><span>${name}</span> ${shut ? off + (d.sameDay && d.from ? ` dès ${d.from}` : "") : "comme d'habitude"}</li>`; }).join("\n                ")}
+              </ul>
+              <div class="news__links"><a class="link-arrow" href="${r}produits.html"><span data-before>Commander avant</span> ${icon("arrow-right")}</a><button class="news__share" type="button" data-share="${c.type === "magasin" ? "Ilay Fody sera fermé" : TITLES[c.type].replace(".", " chez Ilay Fody")}, ${d.sameDay ? hours.dateText(d.first) : `du ${hours.dateText(d.first)} au ${hours.dateText(d.last)}`}${part ? ` ${part}` : ""}. ${c.type === "magasin" ? "Réouverture" : "Reprise"} ${back}." aria-label="Partager cette annonce">Partager</button></div>
+            </div>
+          </article>`;
+};
+
+const annoncesPage = (list, demo) => ({
+  file: demo ? "annonces-exemple.html" : "annonces.html",
+  section: "annonces.html", noindex: demo, closures: list,
+  title: "Fermetures et horaires · Ilay Fody",
+  desc: "Jours fériés, congés, inventaire : les fermetures de la boutique Ilay Fody à Androhibe, Antananarivo, avec la date de réouverture.",
+  scripts: ["js/annonces.js"],
+  body: (r) => `${demo ? `
+    <p class="news-demo">Exemple : ces fermetures sont fictives. Cette page n'est pas destinée à être mise en ligne.</p>` : ""}
+    <section class="news-hero" aria-labelledby="news-title">
+      <div class="shade" aria-hidden="true">${feuillage}</div>
+      <div class="container news-hero__inner">
+        <div class="news-hero__copy">
+          <h1 id="news-title">Ouvert ou fermé ?</h1>
+          <p>Jours fériés, congés, inventaire : nos fermetures sont annoncées ici, avec la date de réouverture.</p>
+          <p class="open-status" data-open-status>Lundi au samedi, 8h à 18h</p>
+        </div>
+        ${perchoir}
+      </div>
+    </section>
+    <div class="container">
+      <section class="agenda" data-agenda hidden aria-labelledby="agenda-title">
+        <div class="agenda__head">
+          <h2 id="agenda-title">Les trois semaines à venir</h2>
+          <p>Du lundi au samedi, de 8h à 18h. Fermé le dimanche.</p>
+        </div>
+        <ol class="agenda__days" data-agenda-days></ol>
+      </section>
+      <div class="news" data-news${list.length ? "" : " hidden"}>
+        <div class="news__stem" data-news-stem aria-hidden="true">${chaume}</div>${list.map((c) => avis(c, list, r)).join("")}
+      </div>
+      <div class="news__empty" data-news-empty${list.length ? " hidden" : ""}>
+        <h2>Aucune fermeture annoncée.</h2>
+        <p>La boutique suit ses horaires habituels. Pour un jour férié, un appel au <a href="tel:${SITE.tel}">${SITE.telLabel}</a> vous évite de vous déplacer pour rien.</p>
+      </div>
+    </div>
+${visit(r)}`
+});
+const annonces = annoncesPage(FERMETURES, false);
+export const exemplePage = () => annoncesPage(exemple(), true);
+
 /* --- Fiches produits ------------------------------------------------------ */
 const productPages = PRODUCTS.map((p) => {
   const ray = rayonOf(p);
@@ -498,4 +569,4 @@ const notFound = {
           </div>`)
 };
 
-export const PAGES = [home, produits, ...productPages, apropos, engagements, contact, commande, faq, mentions, confidentialite, notFound];
+export const PAGES = [home, produits, annonces, ...productPages, apropos, engagements, contact, commande, faq, mentions, confidentialite, notFound];

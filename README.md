@@ -125,6 +125,7 @@ Clarté avant complexité · hiérarchie visuelle · cohérence · accessibilit�
 | `index.html` | Scène d'accueil, rayons, sélection, promesses, visite |
 | `produits.html` | Catalogue par chapitres : sommaire des rayons qui suit la lecture, recherche et tri (dans l'URL) |
 | `produit/*.html` | Une fiche par produit |
+| `annonces.html` | Fermetures : pancarte ouvert / fermé, calendrier, avis avec date de réouverture |
 | `a-propos.html`, `engagements.html` | La maison et ses six promesses |
 | `contact.html` | Coordonnées, horaires du jour, formulaire |
 | `commande.html` | Panier, coordonnées, retrait ou livraison à confirmer |
@@ -151,6 +152,7 @@ Clarté avant complexité · hiérarchie visuelle · cohérence · accessibilit�
 - **Connexion actuellement libre** : dans `js/ops/access.js`, `OPEN = true` laisse « Se connecter » ouvrir la gestion sans rien vérifier. Passer à `false` avant toute mise en ligne pour exiger le mot de passe.
 - **Accès à la gestion, avec `OPEN = false`** : identifiant et mot de passe créés à la première visite, code de secours, attente après cinq essais ratés, fermeture après 15 minutes sans activité ou au passage en caisse. Le compte vit dans le navigateur et n'est pas dans la sauvegarde. **Ce n'est pas une sécurité de serveur** : les données restent lisibles par qui sait ouvrir les outils du navigateur. En ligne, protéger aussi les deux pages chez l'hébergeur. Demande `https` ou `localhost`.
 - **Commandes du site** : elles arrivent par e-mail ; coller l'e-mail dans Gestion > Commandes crée la fiche. Le format lu est celui composé par `js/cart.js` : modifier les deux ensemble.
+- **Fermetures** : saisies en gestion (Réglages), elles bloquent aussitôt la caisse. Pour le site public, exporter `fermetures.json`, le placer dans `src/`, puis relancer `node src/build.mjs`. Un bandeau apparaît alors sur tout le site une semaine avant. `node src/build.mjs --exemple` crée `annonces-exemple.html`, un aperçu fictif ignoré par git.
 - **Prix** : un prix changé en gestion vaut aussitôt en caisse. Pour le site public, exporter `prix.json`, le placer dans `src/`, puis relancer `node src/build.mjs`.
 - **Règles d'argent** (`js/ops/store.js`, d'après le cahier des charges du 28/12/2026) :
   - total = produits − remise + consignes + livraison ; la remise ne touche ni la consigne ni la livraison ;
