@@ -268,7 +268,7 @@ const avis = (c, list, r) => {
   const nth = (n) => (n === 1 ? "1<sup>er</sup>" : n);
   const date = d.sameDay
     ? `<span>${hours.DAYS[a.weekday]}</span><strong>${nth(a.date)}</strong><span>${hours.MONTHS[a.month]} ${a.year}</span>`
-    : `<span>${hours.DAYS[a.weekday]} au ${hours.DAYS[z.weekday]}</span><strong>${nth(a.date)}<i aria-hidden="true"></i><span class="sr-only"> au </span>${nth(z.date)}</strong><span>${d.sameMonth ? "" : hours.MONTHS[a.month] + " au "}${d.sameMonth ? "" : z.date + " "}${hours.MONTHS[z.month]} ${z.year}</span>`;
+    : `<span>${hours.DAYS[a.weekday]} au ${hours.DAYS[z.weekday]}</span><strong>${nth(a.date)}<i aria-hidden="true"></i><span class="sr-only"> au </span>${nth(z.date)}</strong><span>${d.sameMonth ? "" : hours.MONTHS[a.month] + " – "}${hours.MONTHS[z.month]} ${z.year}</span>`;
   const part = [d.from && `à partir de ${d.from}`, d.until && `jusqu'à ${d.until}`].filter(Boolean).join(", ");
   const back = `${hours.dateText(d.back)} à ${hours.hourText(d.back)}`;
   return `
@@ -282,7 +282,7 @@ const avis = (c, list, r) => {
               <ul class="news__services">
                 ${SERVICES.map(([name, off, by]) => { const shut = by.includes(c.type); return `<li class="${shut ? "is-shut" : "is-on"}"><span>${name}</span> ${shut ? off + (d.sameDay && d.from ? ` dès ${d.from}` : "") : "comme d'habitude"}</li>`; }).join("\n                ")}
               </ul>
-              <div class="news__links"><a class="link-arrow" href="${r}produits.html"><span data-before>Commander avant</span> ${icon("arrow-right")}</a><button class="news__share" type="button" data-share="${c.type === "magasin" ? "Ilay Fody sera fermé" : TITLES[c.type].replace(".", " chez Ilay Fody")}, ${d.sameDay ? hours.dateText(d.first) : `du ${hours.dateText(d.first)} au ${hours.dateText(d.last)}`}${part ? ` ${part}` : ""}. ${c.type === "magasin" ? "Réouverture" : "Reprise"} ${back}." aria-label="Partager cette annonce">Partager</button></div>
+              <div class="news__links"><a class="link-arrow" href="${r}produits.html"><span data-before>Commander avant</span> ${icon("arrow-right")}</a><button class="news__share" type="button" data-share="${c.type === "magasin" ? "Ilay Fody sera fermé" : TITLES[c.type].replace(".", " chez Ilay Fody")}, ${d.sameDay ? hours.dateText(d.first) + (part ? ` ${part}` : "") : `du ${hours.dateText(d.first)}${d.from ? ` à ${d.from}` : ""} au ${hours.dateText(d.last)}${d.until ? ` à ${d.until}` : ""}`}. ${c.type === "magasin" ? "Réouverture" : "Reprise"} ${back}." aria-label="Partager cette annonce">Partager</button></div>
             </div>
           </article>`;
 };
@@ -468,44 +468,128 @@ ${field("contact-message", "Message", `<textarea class="field__textarea" id="con
 };
 
 /* --- Commande -------------------------------------------------------------- */
+const fody = perchoir.replace(/<g class="pancarte"[\s\S]*?<\/g>/, "");
 const commande = {
   file: "commande.html",
   title: "Votre commande · Ilay Fody",
   desc: "Vérifiez votre panier et envoyez votre commande à la boutique Ilay Fody.",
   noindex: true,
+  scripts: ["js/mes-commandes.js", "js/commande.js"],
   body: (r) => `
-    <section class="section order" aria-labelledby="order-title">
+    <section class="order" aria-labelledby="order-title">
       <div class="container">
-        <h1 id="order-title">Votre commande</h1>
+        <div class="cart-undo" data-cart-undo hidden><span></span><button type="button" data-undo>Annuler</button></div>
         <div class="order__empty" data-cart-empty>
-          <p class="lead">Votre panier est vide pour l'instant.</p>
-          <a class="btn btn--primary btn--lg" href="${r}produits.html">Choisir des produits ${icon("arrow-right")}</a>
-        </div>
-        <div class="order__grid" data-cart-filled hidden>
-          <div class="order__cart">
-            <h2>Panier</h2>
-            <div data-cart-list></div>
-            <div class="cart-summary"><span>Total estimé</span><strong data-cart-total>0 Ar</strong></div>
-            <p class="cart-drawer__note">Prix indicatifs. La boutique confirme la disponibilité et le montant final. Aucun paiement en ligne.</p>
+          <div>
+            <h1 data-order-title>Votre panier est vide.</h1>
+            <p class="lead" data-order-empty>Les étals, eux, sont bien garnis.</p>
+            <a class="btn btn--primary btn--lg" href="${r}produits.html">Choisir des produits ${icon("arrow-right")}</a>
+            <p data-order-history hidden><a class="link-arrow" href="${r}mes-commandes.html">Voir mes commandes ${icon("arrow-right")}</a></p>
           </div>
-          <form class="contact-form form" data-form="order" novalidate>
-            <h2 class="contact-form__title">Vos coordonnées</h2>
+          <div class="order__bird">${fody}</div>
+        </div>
+        <form class="order__grid" data-form="order" data-cart-filled hidden novalidate>
+          <div class="order__steps">
+            <h1 id="order-title">Votre commande</h1>
+            <section class="step" aria-labelledby="step-cart">
+              <h2 id="step-cart">Dans votre panier</h2>
+              <div class="cart-list" data-cart-list></div>
+              <div class="more" data-cart-more hidden></div>
+            </section>
+            <section class="step" aria-labelledby="step-when">
+              <h2 id="step-when">Où et quand ?</h2>
+              <fieldset class="pick pick--mode">
+                <legend class="sr-only">Comment récupérer la commande</legend>
+                <label><input type="radio" name="mode" value="Retrait en boutique" checked><span class="pick__face">${icon("shopping-bag")}<strong>Je passe la prendre</strong><span>Centre de Gaïa, Androhibe</span></span></label>
+                <label><input type="radio" name="mode" value="Livraison à confirmer"><span class="pick__face">${icon("map-pin")}<strong>Je me fais livrer</strong><span>Mardi ou vendredi, à confirmer</span></span></label>
+              </fieldset>
+              <div data-delivery hidden>
+${field("order-place", "Quartier ou adresse", `<input class="field__input" id="order-place" name="place" type="text" autocomplete="street-address" minlength="3" aria-describedby="order-place-error">`, "Merci d'indiquer un quartier ou une adresse.")}
+              </div>
+              <fieldset class="pick">
+                <legend class="field__label">Quel jour vous arrange ?</legend>
+                <div class="pick__days" data-days></div>
+              </fieldset>
+              <fieldset class="pick" hidden>
+                <legend class="field__label">À quel moment ?</legend>
+                <div class="pick__row" data-moments></div>
+              </fieldset>
+            </section>
+            <section class="step" aria-labelledby="step-who">
+              <h2 id="step-who">À quel nom ?</h2>
+              <div class="step__pair">
 ${field("order-name", "Nom", `<input class="field__input" id="order-name" name="name" type="text" autocomplete="name" required minlength="2" aria-describedby="order-name-error">`, "Merci d'indiquer votre nom.")}
 ${field("order-phone", "Téléphone", `<input class="field__input" id="order-phone" name="phone" type="tel" autocomplete="tel" required pattern="[+\\d][\\d \\u00a0.\\-]{7,}" aria-describedby="order-phone-error">`, "Merci d'indiquer un numéro où vous joindre.")}
-            <fieldset class="choice">
-              <legend class="field__label">Comment récupérer la commande ?</legend>
-              <label><input type="radio" name="mode" value="Retrait en boutique" checked><span><strong>Retrait en boutique</strong>Centre de Gaïa, Androhibe</span></label>
-              <label><input type="radio" name="mode" value="Livraison à confirmer"><span><strong>Livraison</strong>À confirmer avec la boutique</span></label>
-            </fieldset>
-            <div data-delivery hidden>
-${field("order-place", "Quartier ou adresse", `<input class="field__input" id="order-place" name="place" type="text" autocomplete="street-address" minlength="3" aria-describedby="order-place-error">`, "Merci d'indiquer un quartier ou une adresse.")}
+              </div>
+${field("order-note", "Un mot pour la boutique", `<textarea class="field__textarea" id="order-note" name="note" rows="2" placeholder="Bananes bien mûres, fromage en deux morceaux…"></textarea>`, "", false)}
+              <label class="keep" data-keep><input type="checkbox" name="keep" checked><span>Garder cette commande dans <a href="${r}mes-commandes.html">Mes commandes</a>, sur cet appareil</span></label>
+            </section>
+          </div>
+          <aside class="ticket" data-ticket aria-labelledby="ticket-title">
+            <div class="ticket__paper">
+              <canvas class="ticket__glass" data-glass="band" aria-hidden="true"></canvas>
+              <div class="ticket__head">
+                <h2 id="ticket-title">Bon de commande</h2>
+                <span class="ticket__stamp" aria-hidden="true"><img src="${r}assets/images/logo-ilay-fody.png" alt="" width="330" height="330"></span>
+              </div>
+              <ul class="ticket__lines" data-ticket-lines></ul>
+              <p class="ticket__total"><span>Total estimé</span><strong data-cart-total>0 Ar</strong></p>
+              <dl class="ticket__facts">
+                <div><dt data-ticket-mode>Retrait en boutique</dt><dd data-ticket-when>Dès que possible</dd></div>
+                <div data-ticket-place-row hidden><dt>À livrer à</dt><dd data-ticket-place></dd></div>
+                <div><dt>Au nom de</dt><dd><span data-ticket-name></span><br><span data-ticket-phone></span></dd></div>
+                <div data-ticket-note-row hidden><dt>Un mot</dt><dd data-ticket-note></dd></div>
+              </dl>
+              <p class="form__status" role="status" aria-live="polite"></p>
+              <button class="btn btn--primary btn--lg" type="submit" data-order-send>Envoyer par e-mail ${icon("send")}</button>
+              <button class="btn btn--outline" type="button" data-order-done hidden>C'est envoyé, vider le panier</button>
+              <p class="ticket__other"><button type="button" data-order-copy>Copier le bon</button><a href="tel:${SITE.tel}">Appeler la boutique</a></p>
+              <p class="ticket__note">Aucun paiement en ligne. Prix indicatifs : la boutique confirme la disponibilité et le montant final.</p>
             </div>
-${field("order-note", "Remarques", `<textarea class="field__textarea" id="order-note" name="note" rows="3" placeholder="Jour souhaité, maturité des fruits…"></textarea>`, "", false)}
-            <button class="btn btn--primary btn--lg" type="submit">Préparer l'e-mail de commande ${icon("send")}</button>
-            <button class="btn btn--outline" type="button" data-order-copy>Copier le récapitulatif ${icon("copy")}</button>
-            <p class="form__note">Votre messagerie s'ouvre avec la commande rédigée : la boutique la reçoit une fois l'e-mail envoyé. Vous préférez parler ? <a href="tel:${SITE.tel}">${SITE.telLabel}</a></p>
-            <p class="form__status" role="status" aria-live="polite"></p>
-          </form>
+          </aside>
+        </form>
+      </div>
+    </section>`
+};
+
+const mesCommandes = {
+  file: "mes-commandes.html",
+  title: "Mes commandes · Ilay Fody",
+  desc: "Retrouvez vos commandes passées à la boutique Ilay Fody et recommandez en un geste.",
+  noindex: true,
+  scripts: ["js/mes-commandes.js"],
+  body: (r) => `
+    <section class="order orders" data-orders>
+      <div class="container">
+        <div class="order__empty orders__out" data-orders-out>
+          <div>
+            <h1 data-orders-title tabindex="-1">Mes commandes</h1>
+            <p class="lead">Connectez-vous avec le nom et le téléphone de votre commande.</p>
+            <form class="form" data-form="client" novalidate>
+${field("client-name", "Nom", `<input class="field__input" id="client-name" name="name" type="text" autocomplete="name" required minlength="2" aria-describedby="client-name-error">`, "Merci d'indiquer votre nom.")}
+${field("client-phone", "Téléphone", `<input class="field__input" id="client-phone" name="phone" type="tel" autocomplete="tel" required pattern="[+\\d][\\d \\u00a0.\\-]{7,}" aria-describedby="client-phone-error">`, "Merci d'indiquer un numéro où vous joindre.")}
+              <p class="form__status" role="status" aria-live="polite"></p>
+              <button class="btn btn--primary btn--lg" type="submit">Se connecter</button>
+              <p class="form__note">Vos commandes sont gardées dans ce navigateur, sans mot de passe. Vous ne les verrez pas depuis un autre appareil.</p>
+            </form>
+          </div>
+          <div class="order__bird">${fody}</div>
+        </div>
+        <div data-orders-in hidden>
+          <div class="orders__head">
+            <div>
+              <h1 data-orders-hello tabindex="-1">Bonjour.</h1>
+              <p data-orders-with>Commandes passées avec le <strong data-orders-phone></strong></p>
+            </div>
+            <button class="btn btn--outline" type="button" data-orders-leave>Se déconnecter</button>
+          </div>
+          <div class="orders__none" data-orders-none hidden>
+            <h2>Aucune commande à ce numéro sur cet appareil.</h2>
+            <p>Votre prochaine commande apparaîtra ici dès que son e-mail sera prêt.</p>
+            <a class="btn btn--primary btn--lg" href="${r}produits.html">Choisir des produits ${icon("arrow-right")}</a>
+          </div>
+          <ul class="orders__list" data-orders-list></ul>
+          <p class="orders__info" data-orders-info hidden>La boutique confirme chaque commande directement avec vous : cette page ne suit pas sa préparation. Une question ? <a href="tel:${SITE.tel}">${SITE.telLabel}</a></p>
         </div>
       </div>
     </section>`
@@ -551,6 +635,8 @@ const confidentialite = legal("confidentialite.html", "Confidentialité", "Quell
         <p class="lead">Ce site ne dépose pas de cookie, ne mesure pas votre visite et n'enregistre rien sur un serveur.</p>
         <h2>Votre panier</h2>
         <p>Les produits choisis et leurs quantités sont gardés dans votre navigateur, sur votre appareil, pour que vous les retrouviez à la prochaine visite. « Vider le panier » les efface.</p>
+        <h2>Mes commandes</h2>
+        <p>Si vous laissez la case cochée au moment de commander, votre nom, votre téléphone et le détail de la commande sont gardés dans votre navigateur, sur votre appareil. « Retirer de la liste » efface une commande. « Se déconnecter » efface votre nom et votre numéro de la page, mais garde les commandes pour votre retour : sur un appareil partagé, retirez-les d'abord ou décochez la case.</p>
         <h2>Vos messages et commandes</h2>
         <p>Les formulaires préparent un e-mail dans votre propre messagerie. Votre nom, votre téléphone et votre message ne nous parviennent que si vous l'envoyez. Ils servent uniquement à vous répondre et à préparer votre commande.</p>
         <h2>Liens externes</h2>
@@ -569,4 +655,4 @@ const notFound = {
           </div>`)
 };
 
-export const PAGES = [home, produits, annonces, ...productPages, apropos, engagements, contact, commande, faq, mentions, confidentialite, notFound];
+export const PAGES = [home, produits, annonces, ...productPages, apropos, engagements, contact, commande, mesCommandes, faq, mentions, confidentialite, notFound];

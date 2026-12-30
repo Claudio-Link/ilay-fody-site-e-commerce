@@ -24,14 +24,18 @@ export function clean(list) {
 const file = new URL("./fermetures.json", import.meta.url);
 export const FERMETURES = existsSync(file) ? clean(JSON.parse(readFileSync(file, "utf8"))) : [];
 
-/* Trois cas fictifs, datés à partir d'aujourd'hui, pour `node src/build.mjs --exemple`. */
+/* Cas fictifs pour `node src/build.mjs --exemple` : le prochain Nouvel An,
+   puis un inventaire et une livraison suspendue dans les semaines qui viennent. */
 export function exemple() {
-  const day = (n) => hours.midnight(Date.now()) + n * hours.DAY;
-  const skip = (n) => (hours.local(day(n)).weekday === 0 ? n + 1 : n);
-  const h = 3600 * 1000, a = skip(2), b = skip(a + 4), c = skip(b + 5);
+  const h = 3600 * 1000, today = hours.midnight(Date.now());
+  const year = hours.local(today).year + (today >= time(`${hours.local(today).year}-01-02T00:00`) ? 1 : 0);
+  const eve = time(`${year - 1}-12-31T14:00`), back = time(`${year}-01-02T08:00`);
+  // Un jour ouvré, en dehors du Nouvel An.
+  const free = (t) => { while (hours.local(t).weekday === 0 || (t + hours.DAY > eve && t < back)) t += hours.DAY; return t; };
+  const stock = free(today + 6 * hours.DAY), van = free(stock + 5 * hours.DAY);
   return clean([
-    { type: "magasin", start: day(a), end: day(a + 1) + 8 * h, note: "Jour férié" },
-    { type: "magasin", start: day(b) + 14 * h, end: day(b + 1) + 8 * h, note: "Inventaire" },
-    { type: "livraison", start: day(c), end: day(c + 3), note: "Véhicule en révision" }
+    { type: "magasin", start: eve, end: back, note: "Nouvel An" },
+    { type: "magasin", start: stock + 14 * h, end: stock + hours.DAY + 8 * h, note: "Inventaire" },
+    { type: "livraison", start: van, end: van + 3 * hours.DAY, note: "Véhicule en révision" }
   ]);
 }

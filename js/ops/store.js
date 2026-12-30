@@ -432,10 +432,11 @@
   /* Commandes du site : relit l'e-mail composé par js/cart.js --------------- */
   function parseOrder(text) {
     var order = { name: "", phone: "", mode: "Retrait en boutique", place: "", note: "", lines: [] };
-    var list = products(), inNote = false;
+    var list = products(), inNote = false, wish = "";
     text.split(/\r?\n/).forEach(function (raw) {
       var line = raw.replace(/^[\s>]+/, "").replace(/[\u00a0\u202f]/g, " ").trim();
       var item = line.match(/^[-–•*]\s*(.+?)\s*:\s*(\d+(?:[.,]\d+)?)\s*(kg|pièces?)\s*=\s*([\d ]+)\s*Ar/i);
+      var day = line.match(/^Jour souhaité\s*:\s*(.+)$/i);
       var field = line.match(/^(Nom|Téléphone|Lieu|Remarques)\s*:\s*(.*)$/i);
       if (item) {
         var qty = Number(item[2].replace(",", ".")), total = Number(item[4].replace(/ /g, ""));
@@ -445,6 +446,8 @@
           p: p ? p.id : null, name: p ? p.name : item[1], rayon: p ? p.rayon : "epicerie-fine",
           unit: item[3].toLowerCase() === "kg" ? "kg" : "pièce", qty: qty, price: Math.round(total / qty), total: total
         });
+      } else if (day && !inNote) {
+        wish = day[1];
       } else if (field) {
         var k = { nom: "name", "téléphone": "phone", lieu: "place", remarques: "note" }[field[1].toLowerCase()];
         order[k] = field[2];
@@ -457,6 +460,7 @@
         order.note += "\n" + line;
       }
     });
+    if (wish) order.note = "Pour " + wish + (order.note ? "\n" + order.note : "");
     return order.lines.length ? order : null;
   }
 

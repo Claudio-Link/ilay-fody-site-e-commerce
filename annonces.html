@@ -37,6 +37,7 @@
     <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
     <symbol id="i-shopping-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
     <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol>
@@ -65,6 +66,7 @@
         </ul>
       </nav>
       <div class="header-actions">
+        <a class="orders-link" href="mes-commandes.html" aria-label="Mes commandes" title="Mes commandes"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-receipt"></use></svg></a>
         <a class="cart-button" href="commande.html" data-cart-open>
           <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shopping-bag"></use></svg>
           <span class="cart-button__label">Panier</span>
@@ -88,6 +90,7 @@
         <li><a class="mobile-nav-link" href="a-propos.html">À propos</a></li>
         <li><a class="mobile-nav-link" href="engagements.html">Nos engagements</a></li>
         <li><a class="mobile-nav-link" href="contact.html">Contact</a></li>
+        <li><a class="mobile-nav-link" href="mes-commandes.html">Mes commandes</a></li>
         <li><a class="mobile-nav-link" href="faq.html">Questions fréquentes</a></li>
       </ul>
     </nav>
@@ -204,6 +207,7 @@
             <li><a href="a-propos.html">À propos</a></li>
             <li><a href="engagements.html">Nos engagements</a></li>
             <li><a href="annonces.html">Annonces</a></li>
+            <li><a href="mes-commandes.html">Mes commandes</a></li>
             <li><a href="faq.html">Questions fréquentes</a></li>
             <li><a href="contact.html">Contact</a></li>
           </ul>
@@ -234,10 +238,16 @@
     <div class="cart-overlay__backdrop" data-cart-close></div>
     <section class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" tabindex="-1">
       <header class="cart-drawer__head">
-        <h2 class="cart-drawer__title" id="cart-title">Votre panier</h2>
+        <h2 class="cart-drawer__title" id="cart-title">Votre panier <span data-cart-label hidden></span></h2>
         <button class="cart-drawer__close" type="button" aria-label="Fermer le panier" data-cart-close><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
       </header>
-      <div class="cart-drawer__body" data-cart-list></div>
+      <div class="cart-drawer__body">
+        <div class="cart-undo" data-cart-undo hidden><span></span><button type="button" data-undo>Annuler</button></div>
+        <p class="cart-empty" data-cart-empty>Rien pour l'instant. Un fruit, un fromage, un café ?</p>
+        <div class="cart-list" data-cart-list></div>
+        <div class="more" data-cart-more hidden></div>
+        <a class="link-arrow" href="produits.html" data-cart-empty>Voir tous nos produits <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a>
+      </div>
       <footer class="cart-drawer__foot" data-cart-filled hidden>
         <div class="cart-summary"><span>Total estimé</span><strong data-cart-total>0 Ar</strong></div>
         <p class="cart-drawer__note">Prix indicatifs. La boutique confirme la disponibilité et le montant final.</p>

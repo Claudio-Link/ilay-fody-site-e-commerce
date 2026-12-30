@@ -75,6 +75,7 @@ ${active === "annonces.html" ? "" : `  <a class="closure-bar" href="${r}annonces
         </ul>
       </nav>
       <div class="header-actions">
+        <a class="orders-link" href="${r}mes-commandes.html"${current("mes-commandes.html")} aria-label="Mes commandes" title="Mes commandes">${icon("receipt")}</a>
         <a class="cart-button" href="${r}commande.html" data-cart-open>
           ${icon("shopping-bag")}
           <span class="cart-button__label">Panier</span>
@@ -92,7 +93,7 @@ ${active === "annonces.html" ? "" : `  <a class="closure-bar" href="${r}annonces
   <div class="mobile-menu" id="mobile-menu" aria-hidden="true" inert>
     <nav aria-label="Navigation mobile">
       <ul class="mobile-menu__nav">
-        ${[["index.html", "Accueil"], ...NAV, ["faq.html", "Questions fréquentes"]].map(([h, l]) => `<li><a class="mobile-nav-link" href="${r}${h}"${current(h)}>${l}</a></li>`).join("\n        ")}
+        ${[["index.html", "Accueil"], ...NAV, ["mes-commandes.html", "Mes commandes"], ["faq.html", "Questions fréquentes"]].map(([h, l]) => `<li><a class="mobile-nav-link" href="${r}${h}"${current(h)}>${l}</a></li>`).join("\n        ")}
       </ul>
     </nav>
     <div class="mobile-menu__footer">
@@ -129,6 +130,7 @@ ${p.body(r)}
             <li><a href="${r}a-propos.html">À propos</a></li>
             <li><a href="${r}engagements.html">Nos engagements</a></li>
             <li><a href="${r}annonces.html">Annonces</a></li>
+            <li><a href="${r}mes-commandes.html">Mes commandes</a></li>
             <li><a href="${r}faq.html">Questions fréquentes</a></li>
             <li><a href="${r}contact.html">Contact</a></li>
           </ul>
@@ -159,10 +161,16 @@ ${p.body(r)}
     <div class="cart-overlay__backdrop" data-cart-close></div>
     <section class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" tabindex="-1">
       <header class="cart-drawer__head">
-        <h2 class="cart-drawer__title" id="cart-title">Votre panier</h2>
+        <h2 class="cart-drawer__title" id="cart-title">Votre panier <span data-cart-label hidden></span></h2>
         <button class="cart-drawer__close" type="button" aria-label="Fermer le panier" data-cart-close>${icon("x")}</button>
       </header>
-      <div class="cart-drawer__body" data-cart-list></div>
+      <div class="cart-drawer__body">
+        <div class="cart-undo" data-cart-undo hidden><span></span><button type="button" data-undo>Annuler</button></div>
+        <p class="cart-empty" data-cart-empty>Rien pour l'instant. Un fruit, un fromage, un café ?</p>
+        <div class="cart-list" data-cart-list></div>
+        <div class="more" data-cart-more hidden></div>
+        <a class="link-arrow" href="${r}produits.html" data-cart-empty>Voir tous nos produits ${icon("arrow-right")}</a>
+      </div>
       <footer class="cart-drawer__foot" data-cart-filled hidden>
         <div class="cart-summary"><span>Total estimé</span><strong data-cart-total>0 Ar</strong></div>
         <p class="cart-drawer__note">Prix indicatifs. La boutique confirme la disponibilité et le montant final.</p>

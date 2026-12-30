@@ -68,7 +68,7 @@
     if (bar && soon) {
       var d = hours.describe(soon, list);
       var begins = soon.start <= now ? "La boutique est fermée." :
-        "La boutique sera fermée " + (d.sameDay ? hours.dateText(d.first) : "du " + hours.dateText(d.first) + " au " + hours.dateText(d.last)) + (d.from ? " à partir de " + d.from : "") + ".";
+        "La boutique sera fermée " + (d.sameDay ? hours.dateText(d.first) + (d.from ? " à partir de " + d.from : "") : "du " + hours.dateText(d.first) + (d.from ? " à " + d.from : "") + " au " + hours.dateText(d.last)) + ".";
       bar.querySelector("[data-closure-text]").textContent = begins + " Réouverture " + hours.dateText(d.back) + " à " + hours.hourText(d.back) + ".";
       bar.href = bar.getAttribute("href") + "#" + soon.id;
       bar.hidden = false;

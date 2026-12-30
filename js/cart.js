@@ -4,7 +4,8 @@
 
    - Bouton discret « Ajouter » → stepper − quantité + une fois choisi.
    - Pas adaptés à l'unité : 0,5 kg au poids, 1 à la pièce.
-   - Tiroir accessible sur chaque page ; page Commande pour l'envoi.
+   - Tiroir accessible sur chaque page ; page Commande : js/commande.js.
+   - Un retrait s'annule ; « Et avec ceci ? » propose ce qui manque au panier.
    - Le catalogue vient de js/catalog.js (généré depuis src/data.mjs).
    ========================================================================== */
 (function () {
@@ -25,6 +26,7 @@
     var status = document.querySelector("[data-cart-status]");
     var orderForm = document.querySelector('[data-form="order"]');
     var cart = load();
+    var undo = null; // { cart, text } : l'état d'avant le dernier retrait
     var lastFocused = null;
 
     /* État ---------------------------------------------------------------- */
@@ -61,6 +63,7 @@
       if (!known(key)) return;
       var next = qty <= 0 ? 0 : normalize(key, qty);
       if (next === getQty(key)) return;
+      undo = next ? null : { cart: Object.assign({}, cart), text: catalog[key].name + " : retiré du panier." };
       if (next) cart[key] = next;
       else delete cart[key];
       save();
@@ -118,27 +121,57 @@
       thumb.src = rootPath + p.image;
       thumb.alt = "";
 
-      var main = make("div", "cart-item__main");
-      var top = make("div", "cart-item__top");
       var name = make("a", "cart-item__name", p.name);
       name.href = rootPath + "produit/" + key + ".html";
-      top.appendChild(name);
-      top.appendChild(iconButton("cart-item__remove", "remove", key, "Retirer " + p.name + " du panier", "trash-2"));
+      var main = make("div", "cart-item__main");
+      main.appendChild(name);
+      main.appendChild(make("p", "cart-item__detail", money(p.price) + " / " + p.unit));
 
-      var bottom = make("div", "cart-item__bottom");
       var stepper = make("div", "qty__stepper");
       stepper.appendChild(iconButton("qty__btn", "dec", key, "Diminuer la quantité de " + p.name, "minus"));
-      stepper.appendChild(make("span", "qty__value", number(qty)));
+      stepper.appendChild(make("span", "qty__value", number(qty) + (p.unit === "kg" ? "\u00a0kg" : "")));
       stepper.appendChild(iconButton("qty__btn", "inc", key, "Augmenter la quantité de " + p.name, "plus"));
-      bottom.appendChild(stepper);
-      bottom.appendChild(make("span", "cart-item__total", money(qty * p.price)));
 
-      main.appendChild(top);
-      main.appendChild(make("p", "cart-item__detail", money(p.price) + " / " + p.unit));
-      main.appendChild(bottom);
       row.appendChild(thumb);
       row.appendChild(main);
+      row.appendChild(iconButton("cart-item__remove", "remove", key, "Retirer " + p.name + " du panier", "trash-2"));
+      var foot = make("div", "cart-item__foot");
+      foot.appendChild(stepper);
+      foot.appendChild(make("span", "cart-item__total", money(qty * p.price)));
+      row.appendChild(foot);
       return row;
+    }
+
+    /* « Et avec ceci ? » : trois produits qui ne sont pas encore au panier. */
+    function suggest(box) {
+      var keys = Object.keys(catalog).filter(function (key) { return known(key) && !cart[key]; }).slice(0, 3);
+      box.hidden = !keys.length;
+      box.textContent = "";
+      box.appendChild(make("h3", "more__title", Object.keys(cart).length ? "Et avec ceci ?" : "Pour commencer"));
+      var list = make("ul", "more__list");
+      keys.forEach(function (key) {
+        var p = catalog[key], item = make("li"), button = make("button", "more__item"), photo = make("span", "more__photo"), img = make("img");
+        button.type = "button";
+        button.setAttribute("data-line-add", key);
+        button.setAttribute("aria-label", "Ajouter " + p.name + ", " + money(p.price) + " / " + p.unit);
+        img.src = rootPath + p.image;
+        img.alt = "";
+        photo.appendChild(img);
+        photo.insertAdjacentHTML("beforeend", '<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg>');
+        button.appendChild(photo);
+        button.appendChild(make("span", "more__name", p.name));
+        button.appendChild(make("span", "more__price", money(p.price) + " / " + p.unit));
+        item.appendChild(button);
+        list.appendChild(item);
+      });
+      box.appendChild(list);
+    }
+
+    /* Le bouton visible dans la zone où l'on agit (tiroir ou page). */
+    function focusIn(selector) {
+      var zone = overlay.classList.contains("is-open") ? drawer : document.querySelector("main");
+      var target = $$(selector, zone).filter(function (el) { return el.offsetParent !== null; })[0];
+      if (target) target.focus({ preventScroll: true });
     }
 
     function render() {
@@ -163,6 +196,12 @@
         el.hidden = !keys.length;
       });
       $$("[data-cart-total]").forEach(function (el) { el.textContent = money(total()); });
+      $$("[data-cart-label]").forEach(function (el) { el.textContent = keys.length + (keys.length > 1 ? " produits" : " produit"); el.hidden = !keys.length; });
+      $$("[data-cart-undo]").forEach(function (el) {
+        el.hidden = !undo;
+        if (undo) el.querySelector("span").textContent = undo.text;
+      });
+      $$("[data-cart-more]").forEach(suggest);
       $$("[data-cart-filled]").forEach(function (el) { el.hidden = !keys.length; });
       $$("[data-cart-empty]").forEach(function (el) { el.hidden = keys.length > 0; });
 
@@ -172,21 +211,12 @@
         list.textContent = "";
         keys.forEach(function (key) { list.appendChild(line(key)); });
 
-        if (!keys.length && drawer.contains(list)) {
-          var empty = make("div", "cart-empty");
-          empty.appendChild(make("strong", "", "Votre panier est vide"));
-          empty.appendChild(make("p", "", "Ajoutez un produit pour commencer."));
-          var link = make("a", "btn btn--primary", "Voir nos produits");
-          link.href = rootPath + "produits.html";
-          empty.appendChild(link);
-          list.appendChild(empty);
-        }
         if (active) {
           var again = $$("button", list).filter(function (b) { return b.getAttribute("aria-label") === active; })[0];
-          var fallback = drawer.contains(list) ? drawer.querySelector(".cart-drawer__close") : null;
-          if (again || fallback) (again || fallback).focus();
+          if (again) again.focus();
         }
       });
+      if (app.onCart) app.onCart();
     }
 
     /* Tiroir ----------------------------------------------------------------- */
@@ -204,47 +234,29 @@
       else if (lastFocused) lastFocused.focus();
     }
 
-    /* Commande ---------------------------------------------------------------- */
-    function orderText() {
-      var f = orderForm.elements;
-      var out = ["Bonjour Ilay Fody,", "", "Je souhaite commander :"];
-      Object.keys(cart).forEach(function (key) {
-        var p = catalog[key];
-        out.push("- " + p.name + " : " + unitQty(cart[key], p.unit) + " = " + money(cart[key] * p.price));
-      });
-      out.push("", "Total estimé : " + money(total()), "");
-      out.push("Nom : " + f.name.value.trim(), "Téléphone : " + f.phone.value.trim(), f.mode.value);
-      if (f.place.required) out.push("Lieu : " + f.place.value.trim());
-      if (f.note.value.trim()) out.push("Remarques : " + f.note.value.trim());
-      out.push("", "Merci !");
-      return out.join("\n");
-    }
-
-    if (orderForm) {
-      var delivery = orderForm.querySelector("[data-delivery]");
-      var syncMode = function () {
-        var needsPlace = orderForm.elements.mode.value.indexOf("Livraison") === 0;
-        delivery.hidden = !needsPlace;
-        orderForm.elements.place.required = needsPlace;
-      };
-      orderForm.addEventListener("change", syncMode);
-      syncMode();
-
-      app.initForm(orderForm, function () {
-        app.openMail("[Commande Ilay Fody] " + orderForm.elements.name.value.trim(), orderText());
-        app.setStatus(orderForm, "Votre messagerie s'ouvre avec la commande. Envoyez l'e-mail pour la transmettre. Si rien ne s'ouvre, copiez le récapitulatif et écrivez à " + app.mailTo + ".", true);
-      });
-
-      orderForm.querySelector("[data-order-copy]").addEventListener("click", function () {
-        var fail = function () {
-          app.setStatus(orderForm, "La copie n'a pas fonctionné. Appelez-nous et nous noterons votre commande.", false);
-        };
-        if (!navigator.clipboard) return fail();
-        navigator.clipboard.writeText(orderText()).then(function () {
-          app.setStatus(orderForm, "Récapitulatif copié. Collez-le dans un message à " + app.mailTo + ".", true);
-        }, fail);
-      });
-    }
+    /* Ce que la page Commande utilise (js/commande.js). */
+    app.cart = {
+      total: total, money: money,
+      lines: function () {
+        return Object.keys(cart).map(function (key) {
+          var p = catalog[key];
+          return { key: key, name: p.name, count: cart[key], qty: unitQty(cart[key], p.unit), total: money(cart[key] * p.price) };
+        });
+      },
+      /* Ajoute d'anciennes lignes ; renvoie les noms de ce qui ne se vend plus en ligne. */
+      add: function (lines) {
+        var gone = [];
+        lines.forEach(function (line) {
+          if (known(line.key)) cart[line.key] = normalize(line.key, getQty(line.key) + line.count);
+          else gone.push(line.name);
+        });
+        undo = null;
+        save();
+        render();
+        return gone;
+      },
+      empty: function () { cart = {}; undo = null; save(); render(); }
+    };
 
     /* Événements ------------------------------------------------------------- */
     document.addEventListener("click", function (event) {
@@ -269,7 +281,21 @@
         var k = button.getAttribute("data-line-" + action);
         if (!k || !known(k)) return;
         setQty(k, action === "remove" ? 0 : getQty(k) + (action === "inc" ? 1 : -1) * catalog[k].step);
+        if (!getQty(k)) focusIn("[data-cart-undo] button");
       });
+      var added = button.getAttribute("data-line-add");
+      if (added) {
+        setQty(added, 1);
+        focusIn('[data-line-inc="' + added + '"]');
+      }
+      if (button.hasAttribute("data-undo") && undo) {
+        cart = undo.cart;
+        undo = null;
+        save();
+        render();
+        announce("Panier rétabli.");
+        focusIn("[data-line-inc]");
+      }
 
       if (button.hasAttribute("data-cart-open") && !orderForm) {
         event.preventDefault();
@@ -277,10 +303,11 @@
       }
       if (button.hasAttribute("data-cart-close")) setDrawer(false);
       if (button.hasAttribute("data-cart-clear")) {
+        undo = { cart: cart, text: "Panier vidé." };
         cart = {};
         save();
         render();
-        drawer.querySelector(".cart-drawer__close").focus();
+        focusIn("[data-cart-undo] button");
         announce("Panier vidé.");
       }
     });
@@ -307,6 +334,7 @@
 
     function refresh() {
       cart = load();
+      undo = null;
       render();
     }
     window.addEventListener("storage", function (event) {
